@@ -44,7 +44,7 @@ Los agentes están definidos en [`.claude/agents/worker.md`](../.claude/agents/w
 | 2 — Libro | ✅ Hecha | 9 / 9 |
 | 3 — Música | ✅ Hecha | 7 / 7 |
 | 4 — Jabi, videos, tienda y sobre mí | ✅ Hecha | 10 / 10 |
-| Ajustes del artista tras la fase 4 | 🔨 En curso | 13 / 14 (AJ-13 espera al Pase de movimiento) |
+| Ajustes del artista tras la fase 4 | 🔨 En curso | 13 / 14 (AJ-13 en curso) |
 | Pase de diseño con materiales reales | ⬜ Pendiente | se adelanta si llegan antes los materiales |
 | 5 — Admin ampliado | ⏸️ En pausa | 9 / 12 + 4 correcciones (F5-C1 a F5-C4) |
 | 6 — Publicación | ⬜ Pendiente | se detalla al empezar |
@@ -555,11 +555,11 @@ Pedido del artista (2026-10-28), con ethercoded.com como referencia de sensació
 | Tarea | Estado | Archivos | Depende de |
 |---|---|---|---|
 | MV-01 Cielo navegable | ✅ | `web/src/components/sky/useSkyCamera.ts`, `SkyInteractive.tsx`, `Sky.module.css` | — |
-| MV-02 SUPERNOBA vivo y que se vuelve cielo | 🔨 | `web/src/components/brand/StarWord.tsx` + `.module.css`, `web/src/components/home/HeroMotion.tsx` (nuevo), `web/src/app/page.tsx` + `page.module.css` | — |
+| MV-02 SUPERNOBA vivo y que se vuelve cielo | ✅ | `web/src/components/brand/StarWord.tsx` + `.module.css`, `web/src/components/home/HeroMotion.tsx` (nuevo), `web/src/app/page.tsx` + `page.module.css` | — |
 | MV-04 Viajar a una constelación | ✅ | `web/src/components/sky/` | MV-01 |
 | MV-05 Área y viaje más naturales | ✅ | `web/src/components/sky/` | MV-04 |
-| MV-06 Cámara de viaje natural | 🔨 | `web/src/components/sky/useSkyCamera.ts`, `SkyInteractive.tsx`, `Sky.module.css` | MV-05 |
-| MV-03 Revisión y verificación | ⬜ | — | MV-01, MV-02, MV-04 |
+| MV-06 Cámara de viaje natural | ✅ | `web/src/components/sky/useSkyCamera.ts`, `SkyInteractive.tsx`, `Sky.module.css` | MV-05 |
+| MV-03 Revisión y verificación | ✅ | — | MV-01, MV-02, MV-04 |
 
 ### MV-01 — Cielo navegable
 El orquestador ya escribió `useSkyCamera.ts` (cámara con `--cam-x/--cam-y/--cam-z` en el escenario, arrastre con inercia, pellizco, ctrl + rueda, botones, `reveal` al enfocar con teclado) y lo conectó en `SkyInteractive.tsx` (envoltura `.camera`, capas `.dust`, controles). Falta el CSS y pulir:
@@ -637,7 +637,7 @@ Revisión de pendientes con el artista (2026-10-28). Esta lista **no toca** los 
 | AJ-10 | Descarga de cada parte en PDF | Worker | — | ✅ |
 | AJ-11 | Tutorial de primera visita en el lector | Worker | AJ-09, AJ-10 | ✅ |
 | AJ-12 | Aviso de newsletter en el lector | Worker | AJ-11 | ✅ |
-| AJ-13 | Cielo: etiqueta "Proceso", nebulosa y parpadeo optimizados | Worker | MV-03, AJ-01 | ⛔ |
+| AJ-13 | Cielo: etiqueta "Proceso", nebulosa y parpadeo optimizados | Worker | MV-03, AJ-01 | 🔨 |
 | AJ-14 | Verificación final | Orquestador | todas | ✅ |
 
 **Orden y paralelo:** AJ-01, AJ-04, AJ-07 y AJ-10 arrancan juntos (no comparten archivos). AJ-02 y AJ-03 van después de AJ-01 (comparten `site.ts`, `types/content.ts` e `index.ts`). Los del lector (AJ-07 → AJ-08 → AJ-09 → AJ-11 → AJ-12) van en fila porque comparten `web/src/components/reader/`; el botón de PDF de AJ-10 se agrega al lector después de AJ-09. AJ-06 se hace con el artista en cuanto pueda iniciar sesión. Solo un agente corre `npm run build` a la vez.
@@ -699,7 +699,8 @@ Revisión de pendientes con el artista (2026-10-28). Esta lista **no toca** los 
 - **Terminado cuando:** al terminar una parte aparece un aviso discreto "¿Quieres enterarte cuando salga algo nuevo?" que pide iniciar sesión con Google y guarda `subscribers/{uid}` compatible con el sitio viejo (`email`, `displayName`, `subscribedAt`, `notifyFor`) más `interests: ["libro"]`; si ya está suscrito, lo dice; se puede cerrar y no insiste.
 
 ### AJ-13 — Cielo: etiqueta "Proceso", nebulosa y parpadeo optimizados
-- **Bloqueada** hasta que termine el Pase de movimiento (MV-03), porque toca `web/src/components/sky/`.
+- El Pase de movimiento cerró (MV-03, 2026-11-27); ya se puede tocar `web/src/components/sky/`.
+- **Incluye dos detalles de MV-03:** al llegar a una constelación, su etiqueta dentro del cielo (nombre y faceta) crece con el zoom y repite el título grande, así que se oculta mientras hay foco; y los hilos engordan con el zoom (muy notorio en celular), así que su trazo no escala (`vector-effect: non-scaling-stroke` o equivalente).
 - **Terminado cuando:** la píldora de Jabi dice "Proceso"; la nebulosa no recalcula su filtro en cada cuadro (por ejemplo, con una imagen pre-renderizada o un filtro estático) y el parpadeo usa solo `opacity`/`transform`, se pausa fuera de pantalla y con la pestaña oculta; medido con el rendimiento del navegador con CPU ralentizada, antes y después.
 
 ### AJ-14 — Verificación final
@@ -940,3 +941,4 @@ Vistas previas al compartir y ajustes para Google · rendimiento y accesibilidad
 | 2026-10-29 | F5-06 | Worker hizo canciones (letra como texto ida y vuelta idéntica, créditos, audio con duración sugerida) y videos extra. El orquestador hizo que "Conectado con" reconozca las canciones por su obra (las nuevas no siempre están en `trackIds`). ✅ |
 | 2026-10-29 | F5 | **Pausa pedida por el artista.** F5-08 (fotos, tienda, Sobre mí y redes) y F5-09 (diario y escritos) se cortaron a medias al cerrarse la sesión; su avance (14 archivos sin terminar ni revisar) quedó en `web/materiales/pendiente-f5.zip` (fuera de git) para retomarlo, y el sitio compila sin ellos. Faltan además la importación real del contenido a Firestore (el artista ya inició sesión en `/admin`) y F5-12. Hasta importar, el sitio sigue leyendo los archivos locales. |
 | 2026-10-29 | F5 | El artista probó el admin: una obra musical nueva aparece en el cielo pero su página da 404, y Libro solo sirve para BDUEM. Decide organizar el admin por disciplina (Obras solo como vista general y mapa del cielo; crear en Música, Literatura y Proceso). Se anotan F5-C1 a F5-C4, sin programar todavía. Además: la clave de Cloudinary con rol Media no puede subir ("missing permissions create"); hace falta una con rol Master. |
+| 2026-11-27 | MV-03 | Reviewer sobre los cuatro commits del Pase (MV-01 a MV-06): aprobado, tipos y lint limpios, solo bajas (durante un viaje se ignoran Escape y las áreas; un `resize` en pleno vuelo da un salto leve; parpadeo leve del cielo al hidratar). Orquestador lo revisó en el navegador a 1440 y 390 px: el nombre se arma y se deshace al bajar, viaje a Música y Literatura con foco al título y anuncio, tarjeta de estrella, Escape y "← mapa completo", `/musica` sin controles ni áreas, sin scroll horizontal y consola limpia. Dos detalles visuales pasan a AJ-13 (etiqueta de la constelación que crece con el zoom e hilos que engordan). **Pase de movimiento terminado.** AJ-13 desbloqueada. ✅ |
