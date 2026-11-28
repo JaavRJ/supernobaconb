@@ -47,7 +47,7 @@ Los agentes están definidos en [`.claude/agents/worker.md`](../.claude/agents/w
 | Ajustes del artista tras la fase 4 | ✅ Hecha | 14 / 14 |
 | Pase de diseño con materiales reales | ⬜ Pendiente | se adelanta si llegan antes los materiales |
 | 5 — Admin ampliado | ✅ Hecha | 9 / 12 + 4 correcciones (F5-C1 a F5-C4) |
-| 6 — Publicación | 🔨 En curso | 2 / 5 |
+| 6 — Publicación | 🔨 En curso | 4 / 5 |
 
 ---
 
@@ -850,8 +850,8 @@ Se detalla al empezar (2026-11-27). Despliegue en **Vercel** (decidido con el ar
 |---|---|---|---|---|
 | F6-01 | Vistas previas al compartir y ajustes para Google | Worker | — | ✅ |
 | F6-02 | Auditoría de accesibilidad y rendimiento, y correcciones | Orquestador + Worker | F6-01 | ✅ |
-| F6-03 | Proyecto en Vercel: raíz `web/`, variables y dominios autorizados en Firebase Auth | Artista + Orquestador | — | 🔨 (falta `NEXT_PUBLIC_SITE_URL` y probar Auth) |
-| F6-04 | Verificación en el despliegue de Vercel | Orquestador | F6-01, F6-02, F6-03 | 🔨 |
+| F6-03 | Proyecto en Vercel: raíz `web/`, variables y dominios autorizados en Firebase Auth | Artista + Orquestador | — | ✅ (falta el DNS de `www`) |
+| F6-04 | Verificación en el despliegue de Vercel | Orquestador | F6-01, F6-02, F6-03 | ✅ |
 | F6-05 | Cambio de dominio y retiro del sitio viejo | Artista + Orquestador | F6-04 | ⬜ |
 
 #### F6-01 — Vistas previas al compartir y ajustes para Google
@@ -988,3 +988,4 @@ Se detalla al empezar (2026-11-27). Despliegue en **Vercel** (decidido con el ar
 | 2026-11-27 | F6-02 | Lighthouse 12 (móvil simulado, producción local) en 7 rutas: accesibilidad, buenas prácticas y SEO 100 (salvo `/musica` 98 en accesibilidad), CLS 0; rendimiento 73–88 con LCP simulado de 4–6 s. Worker corrigió `heading-order` en `/musica` (ahora 100), hizo que el nombre del hero arranque con opacidad 0.15 en vez de 0, quitó del JS inicial del lector el SDK de Firebase (172 KB; `ChapterReactions` ya no importa `lib/firebase`) y difirió la sesión con `requestIdleCallback`. Descartado: no precargar Uncial y Cormorant (empeoraba el primer pintado). El rendimiento simulado casi no cambió: la traza real del lector da LCP ~0.5 s, así que el número viene sobre todo del modelo de Lighthouse; se vuelve a medir en Vercel (F6-04). El orquestador comprobó en el navegador que el lector carga con texto y reacciones y sin errores. ✅ |
 | 2026-11-27 | F6-03 | El artista creó el proyecto en Vercel y le puso su dominio `somoshunder.com`. Con su OK, `artista` se unió a `main` (fast-forward, sin cambios al sitio viejo; el repo no tiene despliegues automáticos a Firebase Hosting), así que Vercel despliega producción desde `main` con raíz `web/`. `http://` redirige a `https://`; `www.somoshunder.com` no tiene DNS. |
 | 2026-11-27 | F6-04 | En `somoshunder.com`: todas las rutas dan 200/308/404 como en local, el PDF de la Parte 1 sale (215 KB, con sus fuentes), `/og`, `sitemap.xml`, `robots.txt`, `manifest` e íconos responden. **Falla:** canonical, `og:url`, `og:image`, sitemap y robots apuntan a `web-rose-delta-28.vercel.app` porque falta `NEXT_PUBLIC_SITE_URL=https://somoshunder.com` en Vercel. Lighthouse en producción: escritorio 97–99 en rendimiento; móvil simulado 73–89; accesibilidad, buenas prácticas y SEO 100; CLS 0. Pendiente: probar el inicio de sesión con Google en el dominio (el panel bloquea la ventana emergente; lo prueba el artista) y un guardado en el admin desde producción. |
+| 2026-11-27 | F6-03/04 | El artista agregó `NEXT_PUBLIC_SITE_URL=https://somoshunder.com` y volvió a desplegar: canonical, `og:url`, `og:image`, JSON-LD, sitemap (sin rastro de `vercel.app`) y robots ya usan `somoshunder.com`. Autorizó `somoshunder.com` en Firebase Auth y confirmó que el inicio de sesión con Google funciona en el dominio. `www.somoshunder.com` está en Vercel con redirección 308, pero los DNS del dominio son de Cloudflare y ahí falta el registro CNAME `www` (los servidores de Cloudflare responden que no existe). ✅ |
