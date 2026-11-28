@@ -47,7 +47,7 @@ Los agentes están definidos en [`.claude/agents/worker.md`](../.claude/agents/w
 | Ajustes del artista tras la fase 4 | ✅ Hecha | 14 / 14 |
 | Pase de diseño con materiales reales | ⬜ Pendiente | se adelanta si llegan antes los materiales |
 | 5 — Admin ampliado | ✅ Hecha | 9 / 12 + 4 correcciones (F5-C1 a F5-C4) |
-| 6 — Publicación | 🔨 En curso | 1 / 5 |
+| 6 — Publicación | 🔨 En curso | 2 / 5 |
 
 ---
 
@@ -849,7 +849,7 @@ Se detalla al empezar (2026-11-27). Despliegue en **Vercel** (decidido con el ar
 | ID | Tarea | Quién | Depende de | Estado |
 |---|---|---|---|---|
 | F6-01 | Vistas previas al compartir y ajustes para Google | Worker | — | ✅ |
-| F6-02 | Auditoría de accesibilidad y rendimiento, y correcciones | Orquestador + Worker | F6-01 | ⬜ |
+| F6-02 | Auditoría de accesibilidad y rendimiento, y correcciones | Orquestador + Worker | F6-01 | ✅ |
 | F6-03 | Proyecto en Vercel: raíz `web/`, variables y dominios autorizados en Firebase Auth | Artista + Orquestador | — | ⬜ |
 | F6-04 | Verificación en el despliegue de Vercel | Orquestador | F6-01, F6-02, F6-03 | ⬜ |
 | F6-05 | Cambio de dominio y retiro del sitio viejo | Artista + Orquestador | F6-04 | ⬜ |
@@ -985,3 +985,4 @@ Se detalla al empezar (2026-11-27). Despliegue en **Vercel** (decidido con el ar
 | 2026-11-27 | F5-12 | Verificación del orquestador con la cuenta de admin del artista en el navegador. La importación ya estaba hecha (todo lo local en Firestore). **Música:** se creó una obra con su canción; su página `/musica/<id>` dio 200 al momento, con la canción, y apareció en `/musica` y en el cielo (F5-C1 confirmado con datos reales); se editó el título y se vio al momento; al borrar canción y obra, la página da 404 y no queda rastro. **Literatura:** un escrito creado aparece con sus versos en su página, en `/libros` y en el cielo; al borrarlo se van `works` y `writings`. **Proceso:** una entrada del diario aparece en `/proceso` y en su página; borrada, da 404. Firestore quedó sin documentos de prueba. Sin sesión no se puede escribir (403 por REST). Admin a 390 px sin desborde; las filas de Obras ahora bajan la etiqueta y el enlace de línea en celular. No se ejercitaron por la interfaz Hilos, Fotos y tienda ni Sobre mí (revisados por código y reviewer). Quedan en Firestore restos de pruebas anteriores del artista: el libro `2` ("prueba libro", oculto), la canción `prueba` sin obra y un hilo extra. **Fase 5 terminada**; falta el push. ✅ |
 | 2026-11-27 | F6 | Decisión del artista: el sitio nuevo se despliega en Vercel en lugar de Firebase App Hosting. Firebase se queda como backend (Auth y Firestore) y Cloudinary para archivos; el código no cambia. |
 | 2026-11-27 | F6-01 | Worker: `metadataBase` desde `NEXT_PUBLIC_SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → localhost; `pageMetadata()` con canonical, Open Graph (`es_MX`) y Twitter `summary_large_image` en todas las páginas públicas, con la portada o foto de cada obra y, si no hay, `/og` (PNG 1200×630 con SUPERN✦BA en Cinzel Decorative, estático); `sitemap.xml` (15 URLs, solo lo publicado, sin ocultas, nebulosas, puzzles ni admin), `robots.txt`, `manifest`, íconos desde la estrella y JSON-LD (`Person`, `MusicRecording`/`MusicAlbum`, `Book`). Probado en producción (3180, ya detenido). El orquestador revisó la imagen y el HTML, agregó la licencia OFL de Cinzel Decorative y quitó "de la era" del resumen local de Rulos (el sitio no nombra eras); en Firestore sigue el texto viejo hasta que el artista lo cambie. Pendiente en F6-04: probar las portadas `.webp` con un validador de Open Graph real. ✅ |
+| 2026-11-27 | F6-02 | Lighthouse 12 (móvil simulado, producción local) en 7 rutas: accesibilidad, buenas prácticas y SEO 100 (salvo `/musica` 98 en accesibilidad), CLS 0; rendimiento 73–88 con LCP simulado de 4–6 s. Worker corrigió `heading-order` en `/musica` (ahora 100), hizo que el nombre del hero arranque con opacidad 0.15 en vez de 0, quitó del JS inicial del lector el SDK de Firebase (172 KB; `ChapterReactions` ya no importa `lib/firebase`) y difirió la sesión con `requestIdleCallback`. Descartado: no precargar Uncial y Cormorant (empeoraba el primer pintado). El rendimiento simulado casi no cambió: la traza real del lector da LCP ~0.5 s, así que el número viene sobre todo del modelo de Lighthouse; se vuelve a medir en Vercel (F6-04). El orquestador comprobó en el navegador que el lector carga con texto y reacciones y sin errores. ✅ |

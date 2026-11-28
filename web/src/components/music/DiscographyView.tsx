@@ -131,7 +131,11 @@ export function DiscographyView({ items, sky }: DiscographyViewProps) {
         {sky}
       </section>
 
-      <section className={styles.list} aria-label="Sencillos">
+      <section className={styles.list} aria-labelledby="discografia-sencillos">
+        {/* Encabezado solo para lectores de pantalla: evita que los títulos (h3) salten del h1 */}
+        <h2 id="discografia-sencillos" className={styles.srOnly}>
+          Sencillos
+        </h2>
         {items.length > 0 ? (
           <ul className={styles.rows}>
             {items.map((item) => (

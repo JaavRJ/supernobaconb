@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { isFirebaseConfigured } from "@/lib/firebase";
-import { useBook } from "@/lib/reader";
+import { useAuth, useBook } from "@/lib/reader";
 import {
   EMPTY_COUNTS,
   getReactionUserId,
@@ -66,6 +65,8 @@ type Status = "loading" | "ready" | "error";
 export function ChapterReactions({ partNumber, chapterIndex }: { partNumber: number; chapterIndex: number }) {
   const hydrated = useHydrated();
   const { id: bookId } = useBook();
+  // `configured` viene del proveedor: importar @/lib/firebase aquí metería todo el SDK en el JS inicial del lector
+  const { configured } = useAuth();
   const [status, setStatus] = useState<Status>("loading");
   const [counts, setCounts] = useState<ReactionCounts>(EMPTY_COUNTS);
   const [mine, setMine] = useState<ReactionType | null>(null);
@@ -73,7 +74,7 @@ export function ChapterReactions({ partNumber, chapterIndex }: { partNumber: num
   const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!hydrated || !isFirebaseConfigured()) return;
+    if (!hydrated || !configured) return;
     const id = getReactionUserId();
     const stop = subscribeToChapterReactions(
       id,
@@ -92,9 +93,9 @@ export function ChapterReactions({ partNumber, chapterIndex }: { partNumber: num
       },
     );
     return stop;
-  }, [hydrated, bookId, partNumber, chapterIndex]);
+  }, [hydrated, configured, bookId, partNumber, chapterIndex]);
 
-  if (!isFirebaseConfigured() || status === "error") return null;
+  if (!configured || status === "error") return null;
 
   const choose = async (type: ReactionType) => {
     if (!userId || busy) return;
