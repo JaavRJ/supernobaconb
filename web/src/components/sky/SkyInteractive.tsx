@@ -35,7 +35,7 @@ function classes(...names: (string | false | undefined)[]): string {
 /** Nombre del área de cada constelación, para las píldoras y los avisos */
 const AREA_NAMES: Record<string, string> = {
   supernoba: "Música",
-  jabi: "Proyectos",
+  jabi: "Proceso",
   noba: "Literatura",
 };
 const areaName = (id: string) => AREA_NAMES[id] ?? id;
@@ -129,6 +129,28 @@ export function SkyInteractive({
   const nebulaButtons = useRef(new Map<string, HTMLButtonElement>());
   // El cielo completo se navega; el de una sola constelación se queda quieto
   const { stageRef, sceneHandlers, zoomed, zoomIn, zoomOut, reset, reveal, flyTo, frameTo, isTraveling } = useSkyCamera(!compact);
+  // Pausa las animaciones infinitas con el cielo fuera de pantalla o la pestaña oculta
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    let onScreen = true;
+    const sync = () => {
+      if (onScreen && !document.hidden) delete stage.dataset.offscreen;
+      else stage.dataset.offscreen = "";
+    };
+    const observer = new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      sync();
+    });
+    observer.observe(stage);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      delete stage.dataset.offscreen;
+    };
+  }, [stageRef]);
   // Temporizador que apaga el trazado de líneas tras la llegada
   const tracingTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(tracingTimer.current), []);
@@ -402,25 +424,6 @@ export function SkyInteractive({
               <stop offset="35%" stopColor="#f2d9a6" stopOpacity="0.12" />
               <stop offset="70%" stopColor="#f2d9a6" stopOpacity="0" />
             </radialGradient>
-            <radialGradient id={`${prefix}-cloud-mask`}>
-              <stop offset="0%" stopColor="#fff" />
-              <stop offset="100%" stopColor="#fff" stopOpacity="0" />
-            </radialGradient>
-            {nebulas.map((n, i) => (
-              <filter
-                key={n.eraId}
-                id={`${prefix}-cloud-${n.eraId}`}
-                x="-50%"
-                y="-50%"
-                width="200%"
-                height="200%"
-              >
-                <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed={7 + i} />
-                <feColorMatrix values="0 0 0 0 .62  0 0 0 0 .66  0 0 0 0 .78  0 0 0 .9 -.25" />
-                <feGaussianBlur stdDeviation="3" />
-                <feComposite in2="SourceGraphic" operator="in" />
-              </filter>
-            ))}
             {layout.stars
               .filter((s) => s.core && !s.unreleased)
               .map((s) => {
@@ -561,16 +564,17 @@ export function SkyInteractive({
           </g>
 
           <g className={styles.nebulas} aria-hidden="true">
-            {nebulas.map((n) => (
+            {nebulas.map((n, i) => (
               <g key={n.eraId} className={classes(styles.nebulaWrap, focus !== null && styles.dim)}>
-                <ellipse
+                {/* Nube pre-renderizada (nube + degradado radial ya horneados): no hay filtro que recalcular */}
+                <image
                   className={styles.nebula}
-                  cx={n.x}
-                  cy={n.y}
-                  rx={n.r * 2.2}
-                  ry={n.r * 1.4}
-                  fill={`url(#${prefix}-cloud-mask)`}
-                  filter={`url(#${prefix}-cloud-${n.eraId})`}
+                  href={`/brand/nebulosa-${(i % 2) + 1}.webp`}
+                  x={n.x - n.r * 2.2}
+                  y={n.y - n.r * 1.4}
+                  width={n.r * 4.4}
+                  height={n.r * 2.8}
+                  preserveAspectRatio="none"
                 />
               </g>
             ))}
@@ -746,6 +750,7 @@ export function SkyInteractive({
                 className={classes(
                   hot === l.constellation && styles.labelLit,
                   (outOfFocus(l.constellation) || outOfHot(l.constellation)) && styles.dim,
+                  focus !== null && styles.labelGone,
                 )}
               >
                 <tspan className={portrait ? styles.namePortrait : styles.name}>{l.name}</tspan>

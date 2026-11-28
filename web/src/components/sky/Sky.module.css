@@ -13,9 +13,16 @@
   position: relative;
 }
 
+/* La cámara escala el SVG con CSS, y non-scaling-stroke no cuenta esa escala: --k (1 / zoom)
+   devuelve a los trazos su grosor y su dash de pantalla */
+.lines,
+.threads {
+  --k: calc(1 / var(--cam-z, 1));
+}
+
 .lines line {
   stroke: #eef0f6;
-  stroke-width: 1;
+  stroke-width: calc(1px * var(--k, 1));
   stroke-opacity: 0.38;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
@@ -24,7 +31,7 @@
 
 .thread {
   stroke: #eef0f6;
-  stroke-width: 1;
+  stroke-width: calc(1px * var(--k, 1));
   stroke-opacity: 0.5;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
@@ -36,25 +43,26 @@
 /* Cada tipo se distingue por el trazo; solo `inspira` lleva el acento cálido */
 .thread[data-kind="inspira"] {
   stroke: var(--era-accent);
-  stroke-width: 1.25;
+  stroke-width: calc(1.25px * var(--k, 1));
   stroke-opacity: 0.7;
 }
 
 .thread[data-kind="comparte-universo"],
 .thread[data-kind="guino"] {
   stroke-opacity: 0.3;
-  stroke-dasharray: 1 6;
+  stroke-dasharray: calc(1px * var(--k, 1)) calc(6px * var(--k, 1));
   stroke-linecap: round;
 }
 
 .thread[data-kind="construye"] {
   stroke-opacity: 0.35;
-  stroke-dasharray: 10 5 2 5;
+  stroke-dasharray:
+    calc(10px * var(--k, 1)) calc(5px * var(--k, 1)) calc(2px * var(--k, 1)) calc(5px * var(--k, 1));
 }
 
 .threads .thread.lit {
   stroke-opacity: 1;
-  stroke-width: 2;
+  stroke-width: calc(2px * var(--k, 1));
 }
 
 .link {
@@ -495,6 +503,14 @@
   }
 }
 
+/* Fuera de pantalla o con la pestaña oculta (SkyInteractive pone data-offscreen) */
+.stage[data-offscreen] .star .core,
+.stage[data-offscreen] .dust,
+.stage[data-offscreen] .caret,
+.stage[data-offscreen] .scan {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dust {
     animation: none;
@@ -622,6 +638,11 @@
   opacity: 0.18;
 }
 
+/* Con una constelación en foco su nombre ya está en el título grande: la etiqueta se funde */
+.labels text.labelGone {
+  opacity: 0;
+}
+
 .labelLit .name,
 .labelLit .namePortrait {
   fill: var(--era-accent);
@@ -705,7 +726,7 @@
   pointer-events: none;
 }
 
-/* La nube es una textura fotográfica (feTurbulence), estática para no repintar el filtro */
+/* La nube es una imagen pre-renderizada (public/brand/nebulosa-N.webp), sin filtro vivo */
 .nebula {
   opacity: 0.85;
 }

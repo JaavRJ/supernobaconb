@@ -94,6 +94,13 @@
   pointer-events: none;
 }
 
+/* El hero ya salió de la pantalla (HeroMotion): las animaciones infinitas se detienen */
+:global(html[data-hero-gone]) .glyph,
+:global(html[data-hero-gone]) .starLetter .glyph,
+:global(html[data-hero-gone]) .starLetter .star {
+  animation-play-state: paused;
+}
+
 @keyframes assemble {
   from {
     opacity: 0;

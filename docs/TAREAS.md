@@ -44,9 +44,9 @@ Los agentes están definidos en [`.claude/agents/worker.md`](../.claude/agents/w
 | 2 — Libro | ✅ Hecha | 9 / 9 |
 | 3 — Música | ✅ Hecha | 7 / 7 |
 | 4 — Jabi, videos, tienda y sobre mí | ✅ Hecha | 10 / 10 |
-| Ajustes del artista tras la fase 4 | 🔨 En curso | 13 / 14 (AJ-13 en curso) |
+| Ajustes del artista tras la fase 4 | ✅ Hecha | 14 / 14 |
 | Pase de diseño con materiales reales | ⬜ Pendiente | se adelanta si llegan antes los materiales |
-| 5 — Admin ampliado | ⏸️ En pausa | 9 / 12 + 4 correcciones (F5-C1 a F5-C4) |
+| 5 — Admin ampliado | 🔨 En curso | 9 / 12 + 4 correcciones (F5-C1 a F5-C4) |
 | 6 — Publicación | ⬜ Pendiente | se detalla al empezar |
 
 ---
@@ -637,7 +637,7 @@ Revisión de pendientes con el artista (2026-10-28). Esta lista **no toca** los 
 | AJ-10 | Descarga de cada parte en PDF | Worker | — | ✅ |
 | AJ-11 | Tutorial de primera visita en el lector | Worker | AJ-09, AJ-10 | ✅ |
 | AJ-12 | Aviso de newsletter en el lector | Worker | AJ-11 | ✅ |
-| AJ-13 | Cielo: etiqueta "Proceso", nebulosa y parpadeo optimizados | Worker | MV-03, AJ-01 | 🔨 |
+| AJ-13 | Cielo: etiqueta "Proceso", nebulosa y parpadeo optimizados | Worker | MV-03, AJ-01 | ✅ |
 | AJ-14 | Verificación final | Orquestador | todas | ✅ |
 
 **Orden y paralelo:** AJ-01, AJ-04, AJ-07 y AJ-10 arrancan juntos (no comparten archivos). AJ-02 y AJ-03 van después de AJ-01 (comparten `site.ts`, `types/content.ts` e `index.ts`). Los del lector (AJ-07 → AJ-08 → AJ-09 → AJ-11 → AJ-12) van en fila porque comparten `web/src/components/reader/`; el botón de PDF de AJ-10 se agrega al lector después de AJ-09. AJ-06 se hace con el artista en cuanto pueda iniciar sesión. Solo un agente corre `npm run build` a la vez.
@@ -942,3 +942,5 @@ Vistas previas al compartir y ajustes para Google · rendimiento y accesibilidad
 | 2026-10-29 | F5 | **Pausa pedida por el artista.** F5-08 (fotos, tienda, Sobre mí y redes) y F5-09 (diario y escritos) se cortaron a medias al cerrarse la sesión; su avance (14 archivos sin terminar ni revisar) quedó en `web/materiales/pendiente-f5.zip` (fuera de git) para retomarlo, y el sitio compila sin ellos. Faltan además la importación real del contenido a Firestore (el artista ya inició sesión en `/admin`) y F5-12. Hasta importar, el sitio sigue leyendo los archivos locales. |
 | 2026-10-29 | F5 | El artista probó el admin: una obra musical nueva aparece en el cielo pero su página da 404, y Libro solo sirve para BDUEM. Decide organizar el admin por disciplina (Obras solo como vista general y mapa del cielo; crear en Música, Literatura y Proceso). Se anotan F5-C1 a F5-C4, sin programar todavía. Además: la clave de Cloudinary con rol Media no puede subir ("missing permissions create"); hace falta una con rol Master. |
 | 2026-11-27 | MV-03 | Reviewer sobre los cuatro commits del Pase (MV-01 a MV-06): aprobado, tipos y lint limpios, solo bajas (durante un viaje se ignoran Escape y las áreas; un `resize` en pleno vuelo da un salto leve; parpadeo leve del cielo al hidratar). Orquestador lo revisó en el navegador a 1440 y 390 px: el nombre se arma y se deshace al bajar, viaje a Música y Literatura con foco al título y anuncio, tarjeta de estrella, Escape y "← mapa completo", `/musica` sin controles ni áreas, sin scroll horizontal y consola limpia. Dos detalles visuales pasan a AJ-13 (etiqueta de la constelación que crece con el zoom e hilos que engordan). **Pase de movimiento terminado.** AJ-13 desbloqueada. ✅ |
+| 2026-11-27 | AJ-13 | Worker: la píldora y "Viajar a …" dicen Proceso; la nebulosa deja el `feTurbulence` vivo y pasa a una imagen WebP; las animaciones infinitas del cielo se pausan fuera de pantalla y con la pestaña oculta (`data-offscreen`); el nombre del hero pausa su brillo al salir (`data-hero-gone`); la etiqueta de la constelación se oculta al llegar y los hilos compensan el zoom de la cámara. La nube del worker (ImageMagick) salía más grande y densa que la original: el orquestador rasterizó el filtro original con Chrome sin ventana (mismas coordenadas y semilla) y quedó igual que antes (50 KB por nube). Verificado en el navegador a 1440 y 390 px. No se pudo medir con CPU ralentizada (el panel del navegador corre en segundo plano a 1 cuadro por segundo); se cambió lo que repintaba en vez de medirlo. ✅ |
+| 2026-11-27 | F5 | El artista pide retomar la fase completa: F5-C1 a F5-C4, luego la importación real y F5-12. |
