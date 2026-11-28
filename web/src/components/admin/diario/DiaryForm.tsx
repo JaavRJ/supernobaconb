@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { withBasePath } from "@/lib/base-path";
 import { Button } from "@/components/admin/Button";
 import { Field } from "@/components/admin/Field";
 import { ListEditor } from "@/components/admin/ListEditor";
@@ -226,7 +227,7 @@ export function DiaryForm({ entry, entries, works, onSave, onCancel }: DiaryForm
               <figure key={i} className={styles.previewImage}>
                 {/* Vista previa de un archivo de Cloudinary recién elegido: no necesita optimización de next/image */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={img.src} alt={img.alt} />
+                <img src={withBasePath(img.src)} alt={img.alt} />
                 {img.caption ? <figcaption>{img.caption}</figcaption> : null}
               </figure>
             ))}

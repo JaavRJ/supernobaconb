@@ -7,6 +7,7 @@ import { FacetIcon } from "./FacetIcon";
 import { coreVisualRadius, type SkyLayout, type SkyNebula, type SkyOrientation } from "./layout";
 import { THREAD_LABELS, THREAD_ORDER, type SkySignal, type SkyStarInfo } from "./meta";
 import { SignalPanel } from "./SignalPanel";
+import { withBasePath } from "@/lib/base-path";
 import styles from "./Sky.module.css";
 import { useSkyCamera } from "./useSkyCamera";
 
@@ -439,7 +440,7 @@ export function SkyInteractive({
                     height={size}
                   >
                     <image
-                      href="/brand/estrella.jpg"
+                      href={withBasePath("/brand/estrella.jpg")}
                       x={s.x - size / 2}
                       y={s.y - size / 2}
                       width={size}
@@ -569,7 +570,7 @@ export function SkyInteractive({
                 {/* Nube pre-renderizada (nube + degradado radial ya horneados): no hay filtro que recalcular */}
                 <image
                   className={styles.nebula}
-                  href={`/brand/nebulosa-${(i % 2) + 1}.webp`}
+                  href={withBasePath(`/brand/nebulosa-${(i % 2) + 1}.webp`)}
                   x={n.x - n.r * 2.2}
                   y={n.y - n.r * 1.4}
                   width={n.r * 4.4}
@@ -668,7 +669,7 @@ export function SkyInteractive({
                       ref={(node) => {
                         anchors.current[orientation][i] = node;
                       }}
-                      href={info.href}
+                      href={withBasePath(info.href)}
                       tabIndex={0}
                       draggable={false}
                       className={styles.link}
@@ -776,7 +777,7 @@ export function SkyInteractive({
             <div className={styles.cardCover} style={{ "--c": active.color } as CSSProperties}>
               {activeInfo.coverUrl ? (
                 <Image
-                  src={activeInfo.coverUrl}
+                  src={withBasePath(activeInfo.coverUrl)}
                   alt=""
                   width={128}
                   height={128}
@@ -796,7 +797,7 @@ export function SkyInteractive({
               {touched === active.workId && (
                 // El acceso accesible es el enlace de la propia estrella; este es solo para el dedo
                 <a
-                  href={activeInfo.href}
+                  href={withBasePath(activeInfo.href)}
                   tabIndex={-1}
                   className={styles.cardLink}
                   data-sky-keep=""

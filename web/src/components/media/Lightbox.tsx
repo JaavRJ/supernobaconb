@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { KeyboardEvent, MouseEvent, PointerEvent } from "react";
 import Image from "next/image";
+import { withBasePath } from "@/lib/base-path";
 import styles from "./Lightbox.module.css";
 
 export interface LightboxImage {
@@ -168,7 +169,7 @@ export function Lightbox({ images, index, onClose, onIndexChange, monochrome }: 
             <Image
               key={image.src}
               className={`${styles.image} ${monochrome ? styles.mono : ""}`}
-              src={image.src}
+              src={withBasePath(image.src)}
               width={image.width}
               height={image.height}
               alt={image.alt}

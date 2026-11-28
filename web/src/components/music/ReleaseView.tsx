@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { withBasePath } from "@/lib/base-path";
 import { StarWord } from "@/components/brand/StarWord";
 import { VerticalLabel } from "@/components/era/VerticalLabel";
 import { content } from "@/lib/content";
@@ -75,7 +76,7 @@ export async function ReleaseView({ work, era, tracks }: ReleaseViewProps) {
         {work.coverUrl && (
           <div className={styles.cover}>
             <Image
-              src={work.coverUrl}
+              src={withBasePath(work.coverUrl)}
               alt={`Portada de ${work.title}`}
               width={1400}
               height={1400}

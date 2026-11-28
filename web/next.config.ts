@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
+import { BASE_PATH } from "./src/lib/base-path";
 
 const nextConfig: NextConfig = {
+  // Todo el sitio vive bajo /@supernoba; la raíz del dominio es de otro proyecto (multi-zona).
+  // Se usa basePath y no una carpeta app/@supernoba porque en app/ las carpetas con @ son rutas paralelas.
+  basePath: BASE_PATH,
   // La raíz del repo tiene otro package-lock.json (el sitio viejo); fijamos web/ como raíz.
   turbopack: { root: __dirname },
   outputFileTracingRoot: __dirname,
@@ -16,13 +20,41 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
     ],
   },
-  // URLs del sitio viejo: /parte1 … /parte4 ahora viven en el lector
+  // Con basePath: false, source y destination se escriben completos (sin el prefijo automático).
   async redirects() {
-    return [1, 2, 3, 4].map((n) => ({
-      source: `/parte${n}`,
-      destination: `/libros/bduem/leer/parte-${n}`,
+    // URLs del sitio viejo (sin prefijo) → su lugar bajo /@supernoba, permanentes
+    const oldPaths = [
+      "/musica",
+      "/musica/:slug",
+      "/libros/:path*",
+      "/proceso/:path*",
+      "/videos",
+      "/tienda",
+      "/sobre-mi",
+      "/0618am/:path*",
+      "/admin/:path*",
+      "/sitemap.xml",
+      "/og",
+    ].map((source) => ({
+      source,
+      destination: `${BASE_PATH}${source}`,
+      basePath: false as const,
       permanent: true,
     }));
+    // /parte1 … /parte4 viven en el lector; van directo, sin redirección doble
+    const parts = [1, 2, 3, 4].map((n) => ({
+      source: `/parte${n}`,
+      destination: `${BASE_PATH}/libros/bduem/leer/parte-${n}`,
+      basePath: false as const,
+      permanent: true,
+    }));
+    return [
+      ...oldPaths,
+      ...parts,
+      // TEMPORAL (307): solo mientras el otro proyecto no tome la raíz del dominio.
+      // Cuando lo haga, esta regla se quita (la raíz ya no llegará a este despliegue).
+      { source: "/", destination: BASE_PATH, basePath: false as const, permanent: false },
+    ];
   },
 };
 

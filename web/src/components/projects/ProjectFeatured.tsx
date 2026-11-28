@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { withBasePath } from "@/lib/base-path";
 import { content } from "@/lib/content";
 import { Sky } from "@/components/sky/Sky";
 import styles from "./ProjectFeatured.module.css";
@@ -29,7 +30,7 @@ export async function ProjectFeatured() {
 
             {shot && (
               <div className={styles.thumb}>
-                <Image src={shot.src} alt="" width={shot.width} height={shot.height} sizes="240px" />
+                <Image src={withBasePath(shot.src)} alt="" width={shot.width} height={shot.height} sizes="240px" />
               </div>
             )}
           </div>

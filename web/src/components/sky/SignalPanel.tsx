@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { SkySignal } from "./meta";
+import { withBasePath } from "@/lib/base-path";
 import styles from "./Sky.module.css";
 
 interface SignalPanelProps {
@@ -88,12 +89,12 @@ export function SignalPanel({ id, signal, style, triggerId, onClose }: SignalPan
         {signal?.kind === "imagen" && (
           // La URL de la señal es arbitraria y cambia con el tiempo; no pasa por next/image
           // eslint-disable-next-line @next/next/no-img-element
-          <img className={styles.signalMedia} src={signal.content} alt={signal.alt ?? ""} />
+          <img className={styles.signalMedia} src={withBasePath(signal.content)} alt={signal.alt ?? ""} />
         )}
         {signal?.kind === "video" && (
           <video
             className={styles.signalMedia}
-            src={signal.content}
+            src={withBasePath(signal.content)}
             muted
             loop
             playsInline

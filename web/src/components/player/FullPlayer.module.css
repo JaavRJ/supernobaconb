@@ -127,7 +127,7 @@
 .coverFallback {
   position: absolute;
   inset: 0;
-  background: url("/brand/estrella.jpg") center / 40% no-repeat;
+  background: var(--star-image) center / 40% no-repeat;
 }
 
 .meta {

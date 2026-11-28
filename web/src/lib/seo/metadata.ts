@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { site } from "@/content/site";
+import { absoluteUrl } from "@/lib/site-url";
 import { OG_ALT, OG_PATH, OG_SIZE } from "./og";
 
 interface PageMetadataInput {
@@ -22,16 +23,18 @@ interface PageMetadataInput {
  */
 export function pageMetadata({ title, description, path, image, absoluteTitle, type = "website" }: PageMetadataInput): Metadata {
   const fullTitle = absoluteTitle ? title : `${title} · ${site.name}`;
+  // Absoluta y con el basePath: unir "/" al metadataBase dejaría una barra final en la portada
+  const url = absoluteUrl(path);
   const images = [image ?? { url: OG_PATH, alt: OG_ALT, ...OG_SIZE }];
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: url },
     openGraph: {
       type,
       siteName: site.name,
       locale: "es_MX",
-      url: path,
+      url,
       title: fullTitle,
       description,
       images,

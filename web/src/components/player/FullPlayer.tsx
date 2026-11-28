@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { withBasePath } from "@/lib/base-path";
 import { eraThemeStyle } from "@/lib/theme";
 import type { PlayerTrack } from "@/types/content";
 import {
@@ -209,7 +210,7 @@ function Dialog({
           <div className={styles.cover}>
             {work?.coverUrl ? (
               <Image
-                src={work.coverUrl}
+                src={withBasePath(work.coverUrl)}
                 alt={work.title ? `Portada de ${work.title}` : "Portada"}
                 fill
                 sizes="(min-width: 900px) 40vh, 60vw"

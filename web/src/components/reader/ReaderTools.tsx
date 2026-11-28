@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { SignInButton } from "@/components/auth/SignInButton";
+import { withBasePath } from "@/lib/base-path";
 import { bookLabel, pdfFileName, pdfHref } from "@/lib/book/paths";
 import { useAuth, useBook, useBookmarks, useQuotes, type Bookmark, type Quote } from "@/lib/reader";
 import { useHydrated } from "./useHydrated";
@@ -132,7 +133,7 @@ export function ReaderTools({
       <a
         className={styles.barBtn}
         data-tutorial="download"
-        href={pdfHref(book.id, partNumber)}
+        href={withBasePath(pdfHref(book.id, partNumber))}
         download={pdfFileName(book.id, partNumber)}
         aria-label={`Descargar la Parte ${partNumber} en PDF`}
         title="Descargar en PDF"

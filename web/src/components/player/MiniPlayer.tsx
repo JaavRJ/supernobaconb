@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { withBasePath } from "@/lib/base-path";
 import { eraThemeStyle } from "@/lib/theme";
 import { FullPlayer } from "./FullPlayer";
 import {
@@ -94,7 +95,7 @@ export function MiniPlayer() {
       >
         <span
           className={styles.thumb}
-          style={work?.coverSmallUrl ? { background: `url("${work.coverSmallUrl}") center / cover no-repeat` } : undefined}
+          style={work?.coverSmallUrl ? { background: `url("${withBasePath(work.coverSmallUrl)}") center / cover no-repeat` } : undefined}
           aria-hidden="true"
         />
         <span className={styles.info}>

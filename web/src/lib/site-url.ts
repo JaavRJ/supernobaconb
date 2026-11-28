@@ -1,5 +1,7 @@
+import { BASE_PATH, withBasePath } from "@/lib/base-path";
+
 /**
- * URL pública del sitio, de la que salen `metadataBase`, el sitemap, robots y los datos estructurados.
+ * Origen público del sitio (sin el `basePath`).
  * Orden: `NEXT_PUBLIC_SITE_URL` (dominio propio) → `VERCEL_PROJECT_PRODUCTION_URL` (dominio de producción en
  * Vercel, viene sin protocolo) → `http://localhost:3000`.
  */
@@ -11,7 +13,15 @@ export function getSiteUrl(): URL {
   return new URL("http://localhost:3000");
 }
 
-/** URL absoluta de una ruta del sitio o de una imagen (las que ya son absolutas se respetan) */
+/**
+ * Base de las URLs del sitio: origen + `/@supernoba`. Es el `metadataBase`: Next le une las rutas relativas
+ * ("/musica/rulos" → ".../@supernoba/musica/rulos").
+ */
+export function getSiteBaseUrl(): URL {
+  return new URL(BASE_PATH, getSiteUrl());
+}
+
+/** URL absoluta de una ruta del sitio o de una imagen (las que ya son absolutas se respetan); añade el `basePath` */
 export function absoluteUrl(path: string): string {
-  return new URL(path, getSiteUrl()).toString();
+  return new URL(withBasePath(path), getSiteUrl()).toString();
 }

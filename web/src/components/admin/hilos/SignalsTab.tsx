@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { withBasePath } from "@/lib/base-path";
 import { Button } from "@/components/admin/Button";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { Field } from "@/components/admin/Field";
@@ -53,9 +54,9 @@ function SignalView({ kind, content, alt }: { kind: SignalKind; content: string;
       ) : kind === "imagen" ? (
         // Vista previa de un archivo de Cloudinary: no necesita optimización de next/image
         // eslint-disable-next-line @next/next/no-img-element
-        <img className={styles.signalMedia} src={content} alt={alt} />
+        <img className={styles.signalMedia} src={withBasePath(content)} alt={alt} />
       ) : (
-        <video className={styles.signalMedia} src={content} controls muted preload="metadata" aria-label={alt || undefined} />
+        <video className={styles.signalMedia} src={withBasePath(content)} controls muted preload="metadata" aria-label={alt || undefined} />
       )}
     </div>
   );
