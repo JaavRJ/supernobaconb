@@ -101,9 +101,10 @@
   animation-play-state: paused;
 }
 
+/* Arranca en 0.15 y no en 0: Chrome no cuenta como pintado un elemento transparente y el LCP esperaría a la animación */
 @keyframes assemble {
   from {
-    opacity: 0;
+    opacity: 0.15;
     filter: blur(0.18em);
     translate: var(--dx) var(--dy);
     scale: 0.4;

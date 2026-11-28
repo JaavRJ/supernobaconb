@@ -144,7 +144,7 @@ export function ReaderDataProvider({ book, children }: { book: ReaderBook; child
     if (!configured) return;
     let unsubscribe: (() => void) | undefined;
     let cancelled = false;
-    void (async () => {
+    const start = async () => {
       try {
         const [{ onAuthStateChanged }, { getFirebaseAuth }] = await Promise.all([
           import("firebase/auth"),
@@ -167,9 +167,20 @@ export function ReaderDataProvider({ book, children }: { book: ReaderBook; child
       } catch {
         setAuthLoading(false);
       }
-    })();
+    };
+    // El SDK de Auth no debe competir con el primer pintado del texto: se carga cuando el navegador está libre
+    // (con un máximo de espera, porque el avance y los resaltados de la cuenta dependen de la sesión).
+    let idleId: number | undefined;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    if (typeof window.requestIdleCallback === "function") {
+      idleId = window.requestIdleCallback(() => void start(), { timeout: 1500 });
+    } else {
+      timerId = setTimeout(() => void start(), 300);
+    }
     return () => {
       cancelled = true;
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timerId !== undefined) clearTimeout(timerId);
       unsubscribe?.();
     };
   }, [configured]);
