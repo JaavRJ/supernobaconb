@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef } from "react";
+import { ReaderSheet } from "./ReaderSheet";
 import styles from "./Reader.module.css";
 
 export const FONT_STEPS = [16, 18, 20, 22, 24];
@@ -14,39 +15,30 @@ interface ReaderSettingsProps {
   fontSize: number;
   lineHeight: number;
   chapters: { index: number; title: string }[];
+  open: boolean;
+  onToggle: () => void;
+  onClose: () => void;
   onChapter: (index: number) => void;
   /** Reabre la guía de primera visita */
   onGuide: () => void;
   onChange: (patch: { readingMode?: "vertical" | "horizontal"; fontSize?: number; lineHeight?: number }) => void;
 }
 
-/** Botón "Aa" y panel pequeño con modo, tamaño de letra e interlineado */
-export function ReaderSettings({ mode, fontSize, lineHeight, chapters, onChapter, onGuide, onChange }: ReaderSettingsProps) {
-  const [open, setOpen] = useState(false);
+/** Botón "Aa" y panel con modo, tamaño de letra, interlineado y capítulos */
+export function ReaderSettings({
+  mode,
+  fontSize,
+  lineHeight,
+  chapters,
+  open,
+  onToggle,
+  onClose,
+  onChapter,
+  onGuide,
+  onChange,
+}: ReaderSettingsProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
-
-  useEffect(() => {
-    if (!open) return;
-    panelRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      buttonRef.current?.focus();
-    };
-    const onDown = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (panelRef.current?.contains(target) || buttonRef.current?.contains(target)) return;
-      setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onDown);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onDown);
-    };
-  }, [open]);
 
   return (
     <>
@@ -56,21 +48,20 @@ export function ReaderSettings({ mode, fontSize, lineHeight, chapters, onChapter
         className={styles.barBtn}
         data-tutorial="settings"
         aria-expanded={open}
-        aria-controls={panelId}
+        aria-controls={open ? panelId : undefined}
+        aria-haspopup="dialog"
         aria-label="Configuración de lectura"
-        onClick={() => setOpen((v) => !v)}
+        onClick={onToggle}
       >
-        Aa
+        <span className={styles.barGlyph} aria-hidden="true">
+          Aa
+        </span>
+        <span className={styles.barLabel} aria-hidden="true">
+          Texto
+        </span>
       </button>
       {open && (
-        <div
-          ref={panelRef}
-          id={panelId}
-          role="dialog"
-          aria-label="Configuración de lectura"
-          tabIndex={-1}
-          className={styles.settings}
-        >
+        <ReaderSheet id={panelId} title="Configuración de lectura" triggerRef={buttonRef} onClose={onClose}>
           <p className={styles.settingsLabel} id={`${panelId}-modo`}>
             Modo
           </p>
@@ -141,7 +132,7 @@ export function ReaderSettings({ mode, fontSize, lineHeight, chapters, onChapter
                   className={styles.chapterLink}
                   onClick={() => {
                     onChapter(c.index);
-                    setOpen(false);
+                    onClose();
                   }}
                 >
                   {c.index + 1}. {c.title.toLocaleLowerCase("es")}
@@ -154,14 +145,14 @@ export function ReaderSettings({ mode, fontSize, lineHeight, chapters, onChapter
             type="button"
             className={styles.guideLink}
             onClick={() => {
-              setOpen(false);
+              onClose();
               buttonRef.current?.focus();
               onGuide();
             }}
           >
             Ver la guía otra vez
           </button>
-        </div>
+        </ReaderSheet>
       )}
     </>
   );

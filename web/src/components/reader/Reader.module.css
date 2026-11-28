@@ -66,6 +66,14 @@
   white-space: nowrap;
 }
 
+.barBackText {
+  white-space: nowrap;
+}
+
+.barTitleTime {
+  display: none;
+}
+
 .barTime {
   flex: none;
   margin: 0;
@@ -388,46 +396,70 @@
   background: rgba(255, 255, 255, 0.1);
 }
 
-/* Botón "Aa" y panel de configuración */
+/* Botones de la barra: ícono con etiqueta corta al lado (escritorio) */
 .barBtn {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 8px;
-  border: 0;
-  background: transparent;
-  color: var(--era-fg);
-  font: inherit;
-  font-size: 13px;
-  letter-spacing: 0.04em;
-  text-transform: none;
-  cursor: pointer;
-}
-
-/* El enlace de descarga se alinea como los botones */
-a.barBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--era-fg-muted);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: none;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 
-.barBtn:hover,
-.barBtn[aria-expanded="true"] {
+.barGlyph {
+  font-family: var(--era-font-body);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.barLabel {
+  white-space: nowrap;
+}
+
+.barBtn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+/* Panel abierto o marcador puesto: contorno y fondo claros, no solo un cambio de tono */
+.barBtn[aria-expanded="true"],
+.barBtn[aria-pressed="true"] {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.14);
   color: #fff;
 }
 
 .barBtn:focus-visible,
 .choice:focus-visible,
-.settings:focus-visible {
+.sheet:focus-visible,
+.sheetClose:focus-visible,
+.act:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
 
-.settings {
+/* Panel: tarjeta bajo la barra en escritorio; hoja inferior en celular (ver el @media) */
+.sheet {
   position: absolute;
   top: calc(100% + 8px);
   right: 12px;
-  width: min(320px, calc(100vw - 24px));
-  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 24px));
+  max-height: calc(100svh - var(--header-height) - 80px);
   border: 1px solid var(--era-line);
   border-radius: 14px;
   background: var(--era-bg-elevated);
@@ -435,11 +467,62 @@ a.barBtn {
   text-align: center;
   text-transform: none;
   letter-spacing: normal;
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.75);
 }
 
-.settings {
-  max-height: calc(100svh - var(--header-height) - 80px);
+.sheetWide {
+  width: min(420px, calc(100vw - 24px));
+  text-align: left;
+}
+
+.sheetBackdrop,
+.sheetGrip {
+  display: none;
+}
+
+.sheetHead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px 6px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sheetTitle {
+  margin: 0;
+  color: var(--era-fg);
+  font-family: var(--font-ui, var(--font-inter, system-ui, sans-serif));
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sheetClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--era-fg-muted);
+  cursor: pointer;
+}
+
+.sheetClose:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.sheetBody {
+  min-height: 0;
+  padding: 18px 20px 22px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .settingsChapters {
@@ -540,21 +623,12 @@ a.barBtn {
 /* Íconos finos de la barra */
 .barIcon {
   display: block;
-  margin: 0 auto;
-}
-
-.barBtn[aria-pressed="true"] {
-  color: #fff;
+  flex: none;
 }
 
 /* Panel "Mis citas y marcadores" */
-.library {
-  width: min(400px, calc(100vw - 24px));
-  text-align: left;
-}
-
 .libraryTitle {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
   color: var(--era-fg-muted);
   font-family: var(--font-ui, var(--font-inter, system-ui, sans-serif));
   font-size: 10px;
@@ -563,8 +637,8 @@ a.barBtn {
   text-transform: uppercase;
 }
 
-.library section + section {
-  margin-top: 20px;
+.sheetBody section + section {
+  margin-top: 22px;
 }
 
 .libraryEmpty {
@@ -576,89 +650,103 @@ a.barBtn {
 
 .libraryList {
   display: grid;
-  gap: 4px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.libraryItem {
-  display: flex;
-  align-items: stretch;
-  gap: 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.libraryGo {
+.libraryCard {
   display: grid;
-  flex: 1;
-  gap: 2px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px 4px;
-  border: 0;
-  background: transparent;
-  color: var(--era-fg);
-  font-family: var(--era-font-body);
-  font-size: 1.05rem;
-  line-height: 1.35;
-  text-align: left;
-  cursor: pointer;
-}
-
-.libraryGo small {
-  color: var(--era-fg-muted);
-  font-family: var(--font-ui, var(--font-inter, system-ui, sans-serif));
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .quoteText {
   display: -webkit-box;
+  margin: 0;
   overflow: hidden;
+  font-family: var(--era-font-body);
+  font-size: 1.1rem;
   font-style: italic;
+  line-height: 1.35;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
 
-.libraryActs {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.libraryAct {
-  min-width: 52px;
-  min-height: 36px;
-  padding: 0 6px;
-  border: 0;
-  background: transparent;
+.libraryMeta {
+  margin: 0;
   color: var(--era-fg-muted);
   font-family: var(--font-ui, var(--font-inter, system-ui, sans-serif));
   font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.acts,
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+/* Acciones secundarias: contorno, ícono y texto */
+.act {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--era-fg);
+  font-family: var(--font-ui, var(--font-inter, system-ui, sans-serif));
+  font-size: 12px;
   cursor: pointer;
 }
 
-.libraryItem > .libraryAct {
-  align-self: center;
-}
-
-.libraryGo:hover,
-.libraryAct:hover {
+.act:hover {
+  background: rgba(255, 255, 255, 0.12);
   color: #fff;
 }
 
-.libraryGo:focus-visible,
-.libraryAct:focus-visible,
-.selBtn:focus-visible,
-.noteClose:focus-visible,
-.noteCard:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
+/* Destructiva sin color: contorno punteado y texto subrayado */
+.actDestructive {
+  border-style: dashed;
+  color: var(--era-fg-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Confirmación: la acción que borra va rellena, la de cancelar con contorno */
+.actDanger {
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+}
+
+.actDanger:hover {
+  background: rgba(255, 255, 255, 0.85);
+  color: #000;
+}
+
+.confirmText {
+  flex: 1 0 100%;
+  margin: 0;
+  font-family: var(--font-ui, var(--font-inter, system-ui, sans-serif));
+  font-size: 13px;
 }
 
 .libraryAccount {
-  margin-top: 20px;
+  margin-top: 22px;
   padding-top: 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   text-align: center;
@@ -679,7 +767,7 @@ a.barBtn {
   max-width: calc(100vw - 16px);
   padding: 4px;
   border: 1px solid var(--era-line);
-  border-radius: 999px;
+  border-radius: 24px;
   background: var(--era-bg-elevated);
   color: var(--era-fg);
   font-family: var(--font-ui, var(--font-inter, system-ui, sans-serif));
@@ -687,7 +775,10 @@ a.barBtn {
 }
 
 .selBtn {
-  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
   padding: 0 12px;
   border: 0;
   border-radius: 999px;
@@ -708,7 +799,7 @@ a.barBtn {
   margin: 0;
   padding: 0 16px;
   font-size: 13px;
-  line-height: 40px;
+  line-height: 44px;
 }
 
 /* Tarjeta de nota del autor */
@@ -900,8 +991,29 @@ a.barBtn {
   }
 
   .barInner {
-    gap: 6px;
+    gap: 4px;
+    padding-inline: 4px 8px;
     letter-spacing: 0.08em;
+  }
+
+  .barBack {
+    justify-content: center;
+    min-width: 44px;
+  }
+
+  .barBackText,
+  .barTitleName,
+  .barTime,
+  .barLabel {
+    display: none;
+  }
+
+  .barTitle {
+    text-align: left;
+  }
+
+  .barTitleTime {
+    display: inline;
   }
 
   .barSlot {
@@ -909,8 +1021,84 @@ a.barBtn {
   }
 
   .barBtn {
-    min-width: 40px;
-    padding: 0 4px;
+    padding: 0;
+  }
+
+  /* Hoja inferior a todo el ancho, con asa, cabecera fija y scroll interno */
+  .sheetBackdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    background: rgba(0, 0, 0, 0.65);
+  }
+
+  .sheet,
+  .sheetWide {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 2;
+    width: auto;
+    max-height: 82svh;
+    border-width: 1px 0 0;
+    border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .sheetGrip {
+    display: block;
+    flex: none;
+    width: 40px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .sheetHead {
+    padding-left: 20px;
+  }
+
+  .sheetBody {
+    padding-inline: 16px;
+  }
+
+  /* Cuatro acciones en dos filas parejas en vez de una pastilla desbalanceada */
+  .selMenu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(300px, calc(100vw - 16px));
+    border-radius: 18px;
+  }
+
+  .selMenu > .selStatus {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @media (max-width: 600px) {
+    .sheet {
+      animation: sheet-up 0.22s ease both;
+    }
+
+    .sheetBackdrop {
+      animation: sheet-fade 0.22s ease both;
+    }
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
   }
 }
 

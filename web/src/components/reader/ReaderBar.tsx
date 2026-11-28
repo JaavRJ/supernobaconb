@@ -21,19 +21,21 @@ interface ReaderBarProps {
 export function ReaderBar({ partNumber, partTitle, totalMinutes, progress, children }: ReaderBarProps) {
   const book = useBook();
   const remaining = Math.ceil(totalMinutes * (1 - progress));
+  const time = progress >= 0.995 ? "fin" : `${Math.max(1, remaining)} min`;
 
   return (
     <div className={styles.bar}>
       <div className={styles.barInner}>
-        <Link href={bookHref(book.id)} className={styles.barBack}>
-          <span aria-hidden="true">←</span> {bookLabel(book.id, book.title)}
+        <Link href={bookHref(book.id)} className={styles.barBack} aria-label={`Volver a ${bookLabel(book.id, book.title)}`}>
+          <span aria-hidden="true">←</span>
+          <span className={styles.barBackText}>{bookLabel(book.id, book.title)}</span>
         </Link>
         <p className={styles.barTitle}>
-          Parte {partNumber} · {partTitle}
+          Parte {partNumber}
+          <span className={styles.barTitleName}> · {partTitle}</span>
+          <span className={styles.barTitleTime}> · {time}</span>
         </p>
-        <p className={styles.barTime}>
-          {progress >= 0.995 ? "fin" : `${Math.max(1, remaining)} min`}
-        </p>
+        <p className={styles.barTime}>{time}</p>
         <div className={styles.barSlot}>{children}</div>
       </div>
       <div
