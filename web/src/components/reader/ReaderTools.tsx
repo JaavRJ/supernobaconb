@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { SignInButton } from "@/components/auth/SignInButton";
-import { useAuth, useBookmarks, useQuotes, type Bookmark, type Quote } from "@/lib/reader";
+import { bookLabel, pdfFileName, pdfHref } from "@/lib/book/paths";
+import { useAuth, useBook, useBookmarks, useQuotes, type Bookmark, type Quote } from "@/lib/reader";
 import { useHydrated } from "./useHydrated";
 import { copyToClipboard, quoteWithSource } from "./clipboard";
 import { QuoteCardDialog, type QuoteCardTarget } from "./QuoteCardDialog";
@@ -35,6 +36,7 @@ export function ReaderTools({
   const { bookmarks, save: saveBookmark, remove: removeBookmark } = useBookmarks(partNumber);
   const { quotes, remove: removeQuote } = useQuotes(partNumber);
   const { user, configured, loading } = useAuth();
+  const book = useBook();
 
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
@@ -89,7 +91,7 @@ export function ReaderTools({
   };
 
   const copyQuote = async (q: Quote) => {
-    if (await copyToClipboard(quoteWithSource(q.text, q.partNumber))) {
+    if (await copyToClipboard(quoteWithSource(q.text, q.partNumber, bookLabel(book.id, book.title)))) {
       setCopied(q.id);
       setTimeout(() => setCopied((c) => (c === q.id ? null : c)), 1400);
     }
@@ -130,8 +132,8 @@ export function ReaderTools({
       <a
         className={styles.barBtn}
         data-tutorial="download"
-        href={`/libros/bduem/leer/parte-${partNumber}/pdf`}
-        download={`BDUEM-Parte-${partNumber}.pdf`}
+        href={pdfHref(book.id, partNumber)}
+        download={pdfFileName(book.id, partNumber)}
         aria-label={`Descargar la Parte ${partNumber} en PDF`}
         title="Descargar en PDF"
       >

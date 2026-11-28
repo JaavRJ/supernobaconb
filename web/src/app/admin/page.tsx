@@ -3,6 +3,9 @@ import { AdminPage } from "@/components/admin/AdminPage";
 import { adminSections } from "@/lib/admin/sections";
 import styles from "./page.module.css";
 
+// Zona privada del lado del cliente: fuera de la validación de navegación instantánea
+export const instant = false;
+
 export default function AdminHome() {
   return (
     <AdminPage title="Panel" description="Elige qué quieres editar. Lo que guardes se ve en el sitio al momento.">

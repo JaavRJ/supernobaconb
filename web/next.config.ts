@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: __dirname,
   // El PDF de cada parte lee sus fuentes del disco en el servidor
   outputFileTracingIncludes: {
-    "/libros/bduem/leer/[parte]/pdf": ["./src/lib/book/fonts/**"],
+    "/libros/[libro]/leer/[parte]/pdf": ["./src/lib/book/fonts/**"],
   },
   cacheComponents: true,
   partialPrefetching: true,

@@ -3,13 +3,13 @@ import {
   localClearProgress,
   localDelete,
   localGetPreferences,
-  localGetProgress,
   localList,
+  localListProgress,
   localSave,
   localSetPreferences,
   localSetProgress,
-  PART_NUMBERS,
 } from "./local";
+import { BDUEM_ID, partKey } from "@/lib/book/paths";
 import { MAX_NOTE_LENGTH, sanitizeText } from "./sanitize";
 import type {
   Bookmark,
@@ -114,15 +114,11 @@ export const deleteBookmark = (uid: string | null, id: string) =>
   deleteItem("bookmarks", uid, id);
 
 // ---------------------------------------------------------------------------
-// Progreso de lectura: readingProgress/part-{n}
+// Progreso de lectura: readingProgress/part-{n} (BDUEM) o readingProgress/{libro}-part-{n}
 // ---------------------------------------------------------------------------
 
 export async function listProgress(uid: string | null): Promise<ReadingProgress[]> {
-  if (!uid) {
-    return PART_NUMBERS.map(localGetProgress).filter(
-      (p): p is ReadingProgress => p !== null,
-    );
-  }
+  if (!uid) return localListProgress();
   const { fs, db } = await firestore();
   const snap = await fs.getDocs(fs.collection(db, "users", uid, "readingProgress"));
   return snap.docs.map((d) => d.data() as ReadingProgress);
@@ -138,26 +134,31 @@ export async function saveProgress(
   }
   const { fs, db } = await firestore();
   await fs.setDoc(
-    fs.doc(db, "users", uid, "readingProgress", `part-${progress.partNumber}`),
+    fs.doc(db, "users", uid, "readingProgress", partKey(progress.bookId ?? BDUEM_ID, progress.partNumber)),
     clean(progress),
   );
 }
 
-export async function clearProgress(uid: string | null, part: number): Promise<void> {
+export async function clearProgress(
+  uid: string | null,
+  progress: Pick<ReadingProgress, "bookId" | "partNumber">,
+): Promise<void> {
   if (!uid) {
-    localClearProgress(part);
+    localClearProgress(progress);
     return;
   }
   const { fs, db } = await firestore();
-  await fs.deleteDoc(fs.doc(db, "users", uid, "readingProgress", `part-${part}`));
+  await fs.deleteDoc(
+    fs.doc(db, "users", uid, "readingProgress", partKey(progress.bookId ?? BDUEM_ID, progress.partNumber)),
+  );
 }
 
 /** Escritor con espera: junta muchos cambios de scroll en una sola escritura. */
 export function createProgressWriter(delayMs = 2000) {
-  const timers = new Map<number, ReturnType<typeof setTimeout>>();
-  const pending = new Map<number, { uid: string | null; progress: ReadingProgress }>();
+  const timers = new Map<string, ReturnType<typeof setTimeout>>();
+  const pending = new Map<string, { uid: string | null; progress: ReadingProgress }>();
 
-  const run = (part: number) => {
+  const run = (part: string) => {
     const entry = pending.get(part);
     pending.delete(part);
     timers.delete(part);
@@ -166,7 +167,7 @@ export function createProgressWriter(delayMs = 2000) {
 
   return {
     schedule(uid: string | null, progress: ReadingProgress) {
-      const part = progress.partNumber;
+      const part = partKey(progress.bookId ?? BDUEM_ID, progress.partNumber);
       pending.set(part, { uid, progress });
       const previous = timers.get(part);
       if (previous) clearTimeout(previous);
@@ -292,17 +293,21 @@ async function migrate(uid: string, isStale: () => boolean): Promise<void> {
       localClear(kind);
     }
 
-    for (const part of PART_NUMBERS) {
-      const local = localGetProgress(part);
-      if (!local) continue;
-      const ref = fs.doc(db, "users", uid, "readingProgress", `part-${part}`);
+    for (const local of localListProgress()) {
+      const ref = fs.doc(
+        db,
+        "users",
+        uid,
+        "readingProgress",
+        partKey(local.bookId ?? BDUEM_ID, local.partNumber),
+      );
       const snap = await fs.getDoc(ref);
       const remote = snap.exists() ? (snap.data() as ReadingProgress) : null;
       if (!remote || new Date(local.lastRead) > new Date(remote.lastRead)) {
         await fs.setDoc(ref, clean(local));
       }
       if (isStale()) return;
-      localClearProgress(part);
+      localClearProgress(local);
     }
 
     const localPrefs = localGetPreferences();

@@ -6,10 +6,10 @@ import { Field } from "@/components/admin/Field";
 import { useToast } from "@/components/admin/Toast";
 import { refreshSite } from "@/lib/admin/refresh";
 import { readingMinutes } from "@/lib/book/reading";
-import { readPartText, writePartText } from "./data";
+import { readPartText, writePartText, type BookPartMeta } from "./data";
 import { RichEditor, type RichEditorHandle } from "./RichEditor";
 import { cleanBookHtml, previewChapters } from "./richText";
-import { PART_OPTIONS, partTitle } from "./parts";
+import { partOptions, partTitle } from "./parts";
 import styles from "./Libro.module.css";
 
 type Loaded =
@@ -18,10 +18,12 @@ type Loaded =
   | { status: "split"; ids: string[] }
   | { status: "ready"; loadId: number; baseline: string; docId: string };
 
-/** Texto completo de una parte (`parts/{n}/chapters/0`), con vista previa de cómo se parte en capítulos. */
-export function TextTab() {
+/** Texto completo de una parte del libro, con vista previa de cómo se parte en capítulos. */
+export function TextTab({ bookId, parts }: { bookId: string; parts: BookPartMeta[] }) {
   const toast = useToast();
-  const [partNumber, setPartNumber] = useState(1);
+  const [partNumber, setPartNumber] = useState(parts[0]?.number ?? 1);
+  // Si se quitó la parte elegida (Partes → "Quitar la última"), se vuelve a la primera
+  if (parts.length > 0 && !parts.some((p) => p.number === partNumber)) setPartNumber(parts[0].number);
   const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
   const [html, setHtml] = useState("");
   const [saving, setSaving] = useState(false);
@@ -30,7 +32,7 @@ export function TextTab() {
 
   useEffect(() => {
     let cancelled = false;
-    readPartText(partNumber)
+    readPartText(bookId, partNumber)
       .then((docs) => {
         if (cancelled) return;
         if (docs.ids.length > 1) {
@@ -48,10 +50,10 @@ export function TextTab() {
     return () => {
       cancelled = true;
     };
-  }, [partNumber]);
+  }, [bookId, partNumber]);
 
   const dirty = loaded.status === "ready" && html !== loaded.baseline;
-  const fallbackTitle = partTitle(partNumber);
+  const fallbackTitle = parts.find((p) => p.number === partNumber)?.title || partTitle(partNumber);
 
   useEffect(() => {
     if (!dirty) return;
@@ -85,7 +87,7 @@ export function TextTab() {
     }
     setSaving(true);
     try {
-      await writePartText(partNumber, fallbackTitle, clean, loaded.docId);
+      await writePartText(bookId, partNumber, fallbackTitle, clean, loaded.docId);
     } catch {
       toast.error("No se pudo guardar. Revisa tu conexión y tus permisos.");
       setSaving(false);
@@ -100,9 +102,13 @@ export function TextTab() {
     setSaving(false);
   };
 
+  if (parts.length === 0) {
+    return <p className={styles.note}>Primero agrega las partes del libro en la pestaña «Partes».</p>;
+  }
+
   return (
     <div className={styles.stack}>
-      <Field label="Parte" type="select" value={String(partNumber)} options={PART_OPTIONS} onChange={choosePart} />
+      <Field label="Parte" type="select" value={String(partNumber)} options={partOptions(parts)} onChange={choosePart} />
 
       {loaded.status === "loading" ? <p className={styles.note}>Cargando…</p> : null}
       {loaded.status === "error" ? (

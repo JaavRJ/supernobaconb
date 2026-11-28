@@ -7,8 +7,16 @@ import { Field } from "@/components/admin/Field";
 import { useToast } from "@/components/admin/Toast";
 import { refreshSite } from "@/lib/admin/refresh";
 import { useAdminCollection } from "@/lib/admin/useAdminCollection";
-import { deleteAuthorNote, freeNoteId, readPartText, writeAuthorNote, type AuthorNoteDoc } from "./data";
-import { PART_OPTIONS } from "./parts";
+import { notesCollection } from "@/lib/book/paths";
+import {
+  deleteAuthorNote,
+  freeNoteId,
+  readPartText,
+  writeAuthorNote,
+  type AuthorNoteDoc,
+  type BookPartMeta,
+} from "./data";
+import { partOptions } from "./parts";
 import { visibleText, cleanBookHtml } from "./richText";
 import styles from "./Libro.module.css";
 
@@ -30,10 +38,11 @@ const emptyNote = (partNumber: number): NoteFields => ({
 
 const normalize = (s: string) => s.replace(/[\s ]+/g, " ").trim();
 
-/** Notas del autor (`authorNotes`): se disparan al tocar la primera aparición de su frase en la parte. */
-export function NotesTab() {
+/** Notas del autor del libro: se disparan al tocar la primera aparición de su frase en la parte. */
+export function NotesTab({ bookId, parts }: { bookId: string; parts: BookPartMeta[] }) {
   const toast = useToast();
-  const { items, loading, error } = useAdminCollection<NoteFields>("authorNotes");
+  const { items, loading, error } = useAdminCollection<NoteFields>(notesCollection(bookId));
+  const options = partOptions(parts);
   const [filter, setFilter] = useState("all");
   /** `null` = sin formulario; `id: null` = nota nueva */
   const [editing, setEditing] = useState<{ id: string | null; fields: NoteFields } | null>(null);
@@ -55,13 +64,13 @@ export function NotesTab() {
   useEffect(() => {
     if (editingPart === undefined || requested.current.has(editingPart)) return;
     requested.current.add(editingPart);
-    readPartText(editingPart)
+    readPartText(bookId, editingPart)
       .then((docs) => setTexts((t) => ({ ...t, [editingPart]: visibleText(cleanBookHtml(docs.html)) })))
       .catch(() => {
         requested.current.delete(editingPart);
         setTexts((t) => ({ ...t, [editingPart]: null }));
       });
-  }, [editingPart]);
+  }, [bookId, editingPart]);
 
   const trigger = editing ? normalize(editing.fields.triggerText) : "";
   const partText = editingPart === undefined ? undefined : texts[editingPart];
@@ -74,7 +83,7 @@ export function NotesTab() {
 
   const startNew = () => {
     setShowErrors(false);
-    setEditing({ id: null, fields: emptyNote(filter === "all" ? 1 : Number(filter)) });
+    setEditing({ id: null, fields: emptyNote(filter === "all" ? (parts[0]?.number ?? 1) : Number(filter)) });
   };
 
   const startEdit = (id: string) => {
@@ -112,8 +121,8 @@ export function NotesTab() {
     }
     setSaving(true);
     try {
-      await writeAuthorNote({
-        id: editing.id ?? (await freeNoteId(nextId())),
+      await writeAuthorNote(bookId, {
+        id: editing.id ?? (await freeNoteId(bookId, nextId())),
         ...f,
         triggerText: normalize(f.triggerText),
         noteTitle: f.noteTitle.trim(),
@@ -131,7 +140,7 @@ export function NotesTab() {
 
   const remove = async (id: string) => {
     try {
-      await deleteAuthorNote(id);
+      await deleteAuthorNote(bookId, id);
     } catch {
       toast.error("No se pudo borrar. Revisa tu conexión y tus permisos.");
       return;
@@ -147,10 +156,10 @@ export function NotesTab() {
           label="Mostrar"
           type="select"
           value={filter}
-          options={[{ value: "all", label: "Todas las partes" }, ...PART_OPTIONS]}
+          options={[{ value: "all", label: "Todas las partes" }, ...options]}
           onChange={setFilter}
         />
-        <Button onClick={startNew} disabled={loading || Boolean(error)}>
+        <Button onClick={startNew} disabled={loading || Boolean(error) || parts.length === 0}>
           Nueva nota
         </Button>
       </div>
@@ -162,7 +171,7 @@ export function NotesTab() {
             label="Parte"
             type="select"
             value={String(editing.fields.partNumber)}
-            options={PART_OPTIONS}
+            options={options}
             onChange={(v) => patch({ partNumber: Number(v) })}
           />
           <Field
@@ -213,6 +222,7 @@ export function NotesTab() {
         </section>
       ) : null}
 
+      {parts.length === 0 ? <p className={styles.note}>Primero agrega las partes del libro en la pestaña «Partes».</p> : null}
       {loading ? <p className={styles.note}>Cargando…</p> : null}
       {error ? <p className={styles.alert}>{error}</p> : null}
       {!loading && !error && visible.length === 0 ? <p className={styles.note}>No hay notas para mostrar.</p> : null}

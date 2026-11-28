@@ -18,6 +18,8 @@ export interface QuoteCardInput {
   text: string;
   partNumber: number;
   partTitle: string;
+  /** Título del libro, que firma la tarjeta */
+  bookTitle: string;
   variant: QuoteCardVariant;
 }
 
@@ -173,15 +175,15 @@ function drawCaption(
 }
 
 /** Título del libro en dos líneas, sin la estrella (pedido del artista): se lee mejor en una historia */
-function drawBrand(ctx: CanvasRenderingContext2D, family: string, fg: string, y: number) {
+function drawBrand(ctx: CanvasRenderingContext2D, family: string, fg: string, y: number, lines: [string, string]) {
   const size = 46;
   ctx.font = `400 ${size}px ${family}`;
   setSpacing(ctx, 6);
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
   ctx.fillStyle = fg;
-  ctx.fillText("BRILLO DE UNA", QUOTE_CARD_WIDTH / 2, y);
-  ctx.fillText("ESTRELLA MUERTA", QUOTE_CARD_WIDTH / 2, y + size * 1.25);
+  ctx.fillText(lines[0], QUOTE_CARD_WIDTH / 2, y);
+  if (lines[1]) ctx.fillText(lines[1], QUOTE_CARD_WIDTH / 2, y + size * 1.25);
   setSpacing(ctx, 0);
 }
 
@@ -195,12 +197,29 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-export async function renderQuoteCard({ text, partNumber, partTitle, variant }: QuoteCardInput): Promise<Blob> {
+/** Parte el título en dos líneas lo más parejas posible, cortando entre palabras */
+function splitTitle(title: string): [string, string] {
+  const words = title.toLocaleUpperCase("es").split(/\s+/).filter(Boolean);
+  let best: [string, string] = [words.join(" "), ""];
+  let gap = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(" ");
+    const b = words.slice(i).join(" ");
+    if (Math.abs(a.length - b.length) < gap) {
+      gap = Math.abs(a.length - b.length);
+      best = [a, b];
+    }
+  }
+  return best;
+}
+
+export async function renderQuoteCard({ text, partNumber, partTitle, bookTitle, variant }: QuoteCardInput): Promise<Blob> {
   const fam = families();
+  const brand = splitTitle(bookTitle);
   const caption = `Parte ${partNumber} · ${partTitle}`.toLocaleUpperCase("es");
   await Promise.all([
     document.fonts.load(`italic 400 64px ${fam.quote}`, text),
-    document.fonts.load(`400 46px ${fam.title}`, "BRILLO DE UNA ESTRELLA MUERTA"),
+    document.fonts.load(`400 46px ${fam.title}`, bookTitle.toLocaleUpperCase("es")),
     document.fonts.load(`400 30px ${fam.ui}`, `${caption} @supernobaconb`),
   ]);
 
@@ -240,7 +259,7 @@ export async function renderQuoteCard({ text, partNumber, partTitle, variant }: 
     drawCaption(ctx, fam.ui, caption, palette.muted, W / 2, 1540, W - 200);
   }
 
-  drawBrand(ctx, fam.title, palette.fg, 1660);
+  drawBrand(ctx, fam.title, palette.fg, 1660, brand);
   // El Instagram del artista, para que quien vea la historia sepa de dónde viene
   ctx.font = `500 30px ${fam.ui}`;
   setSpacing(ctx, 3);

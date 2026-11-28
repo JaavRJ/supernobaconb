@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useBook } from "@/lib/reader";
 import { QUOTE_CARD_VARIANTS, renderQuoteCard, type QuoteCardVariant } from "@/lib/reader/quoteCard";
 import styles from "./QuoteCardDialog.module.css";
 
@@ -22,11 +23,11 @@ interface Rendered {
   failed?: boolean;
 }
 
-const SHARE_TITLE = "Brillo de una Estrella Muerta";
-const FILE_NAME = "cita-bduem.png";
-
 /** Vista previa modal de la tarjeta de cita: elegir variante, compartir como archivo o descargar */
 export function QuoteCardDialog({ text, partNumber, partTitle, onClose }: QuoteCardDialogProps) {
+  const book = useBook();
+  const shareTitle = book.title;
+  const fileName = `cita-${book.id}.png`;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [variant, setVariant] = useState<QuoteCardVariant>("noche");
   const [rendered, setRendered] = useState<Rendered | null>(null);
@@ -37,16 +38,16 @@ export function QuoteCardDialog({ text, partNumber, partTitle, onClose }: QuoteC
     dialog.showModal();
   }, []);
 
-  const key = `${variant}|${text}|${partNumber}|${partTitle}`;
+  const key = `${variant}|${text}|${partNumber}|${partTitle}|${book.title}`;
 
   useEffect(() => {
     let cancelled = false;
     let url: string | undefined;
-    renderQuoteCard({ text, partNumber, partTitle, variant })
+    renderQuoteCard({ text, partNumber, partTitle, bookTitle: book.title, variant })
       .then((blob) => {
         if (cancelled) return;
         url = URL.createObjectURL(blob);
-        const file = new File([blob], FILE_NAME, { type: "image/png" });
+        const file = new File([blob], fileName, { type: "image/png" });
         const canShare = typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
         setRendered({ key, url, blob, canShare });
       })
@@ -57,7 +58,7 @@ export function QuoteCardDialog({ text, partNumber, partTitle, onClose }: QuoteC
       cancelled = true;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [key, text, partNumber, partTitle, variant]);
+  }, [key, text, partNumber, partTitle, book.title, variant, fileName]);
 
   const ready = rendered && rendered.key === key ? rendered : null;
 
@@ -65,8 +66,8 @@ export function QuoteCardDialog({ text, partNumber, partTitle, onClose }: QuoteC
     if (!ready?.blob) return;
     try {
       await navigator.share({
-        title: SHARE_TITLE,
-        files: [new File([ready.blob], FILE_NAME, { type: "image/png" })],
+        title: shareTitle,
+        files: [new File([ready.blob], fileName, { type: "image/png" })],
       });
     } catch {
       // Compartir cancelado por la persona lectora
@@ -119,7 +120,7 @@ export function QuoteCardDialog({ text, partNumber, partTitle, onClose }: QuoteC
           </button>
         )}
         {ready?.url && (
-          <a className={styles.action} href={ready.url} download={FILE_NAME}>
+          <a className={styles.action} href={ready.url} download={fileName}>
             Descargar
           </a>
         )}

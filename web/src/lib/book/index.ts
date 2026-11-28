@@ -6,14 +6,23 @@ import { markAuthorNotes } from "./notes";
 import { getPartMeta } from "./publication";
 import { readingMinutes } from "./reading";
 
-export { getBookParts, getPartMeta, isPartPublished, parsePartSlug, partSlug } from "./publication";
+export {
+  getBook,
+  getBookEra,
+  getBookIds,
+  getBookParts,
+  getPartMeta,
+  isPartPublished,
+  parsePartSlug,
+} from "./publication";
+export { BDUEM_ID, bookHref, bookLabel, partHref, partSlug, pdfFileName, pdfHref } from "./paths";
 export { readingMinutes } from "./reading";
 
 /** Construye la parte a partir de Firestore; `null` si falta configuración o falla la red */
-async function loadBookPart(partNumber: number): Promise<{ part: BookPart; complete: boolean } | null> {
-  const meta = await getPartMeta(partNumber);
+async function loadBookPart(bookId: string, partNumber: number): Promise<{ part: BookPart; complete: boolean } | null> {
+  const meta = await getPartMeta(bookId, partNumber);
   if (!meta) return null;
-  const [raw, allNotes] = await Promise.all([fetchPartHtml(partNumber), fetchAuthorNotes()]);
+  const [raw, allNotes] = await Promise.all([fetchPartHtml(bookId, partNumber), fetchAuthorNotes(bookId)]);
   if (!raw) return null;
 
   const chapters = splitIntoChapters(raw, meta.title);
@@ -43,20 +52,20 @@ async function loadBookPart(partNumber: number): Promise<{ part: BookPart; compl
  * (`part.notes` trae solo las marcadas). `null` si no hay configuración de Firebase o falla la red.
  * Los fallos se guardan poco tiempo para no fijar un error por horas.
  */
-export async function getBookPart(partNumber: number): Promise<BookPart | null> {
+export async function getBookPart(bookId: string, partNumber: number): Promise<BookPart | null> {
   "use cache";
   cacheTag("book");
-  const loaded = await loadBookPart(partNumber);
+  const loaded = await loadBookPart(bookId, partNumber);
   if (loaded?.complete) cacheLife("hours");
   else cacheLife("seconds");
   return loaded?.part ?? null;
 }
 
 /** Todas las notas del autor de una parte (marcadas o no); `[]` si no se pueden leer */
-export async function getAuthorNotes(partNumber: number): Promise<AuthorNote[]> {
+export async function getAuthorNotes(bookId: string, partNumber: number): Promise<AuthorNote[]> {
   "use cache";
   cacheTag("book");
-  const notes = await fetchAuthorNotes();
+  const notes = await fetchAuthorNotes(bookId);
   if (notes) cacheLife("hours");
   else cacheLife("seconds");
   return (notes ?? []).filter((n) => n.partNumber === partNumber);
