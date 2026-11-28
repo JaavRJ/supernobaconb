@@ -95,7 +95,8 @@
 
 .rowText {
   display: grid;
-  flex: 1;
+  /* base mínima: en celular la etiqueta y el enlace bajan de línea en vez de apretar el título */
+  flex: 1 1 11rem;
   gap: 2px;
   min-width: 0;
 }
