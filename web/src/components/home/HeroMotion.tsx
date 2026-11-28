@@ -20,6 +20,8 @@ export function HeroMotion() {
       const height = hero.offsetHeight || 1;
       const progress = Math.min(1, Math.max(0, window.scrollY / height));
       root.style.setProperty("--hero-p", progress.toFixed(4));
+      if (progress >= 1) root.setAttribute("data-hero-gone", "");
+      else root.removeAttribute("data-hero-gone");
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -33,6 +35,7 @@ export function HeroMotion() {
       window.removeEventListener("resize", schedule);
       if (frame) cancelAnimationFrame(frame);
       root.style.removeProperty("--hero-p");
+      root.removeAttribute("data-hero-gone");
     };
   }, []);
 
