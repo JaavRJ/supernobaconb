@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { SignInButton } from "@/components/auth/SignInButton";
 import { withBasePath } from "@/lib/base-path";
 import { bookLabel, pdfFileName, pdfHref } from "@/lib/book/paths";
@@ -8,6 +8,17 @@ import { useAuth, useBook, useBookmarks, useQuotes, type Bookmark, type Quote } 
 import { useHydrated } from "./useHydrated";
 import { copyToClipboard, quoteWithSource } from "./clipboard";
 import { QuoteCardDialog, type QuoteCardTarget } from "./QuoteCardDialog";
+import { ReaderSheet } from "./ReaderSheet";
+import {
+  IconBookmark,
+  IconCheck,
+  IconCopy,
+  IconDownload,
+  IconGo,
+  IconImage,
+  IconList,
+  IconTrash,
+} from "./readerIcons";
 import styles from "./Reader.module.css";
 
 /** Un marcador cuenta como "aquí" si está a menos de este avance del capítulo */
@@ -20,6 +31,10 @@ interface ReaderToolsProps {
   /** Punto de lectura actual */
   where: { chapter: number; progress: number };
   pageNumber: number;
+  /** El panel de citas lo abre y cierra el lector, para que solo haya uno a la vez */
+  open: boolean;
+  onToggle: () => void;
+  onClose: () => void;
   onGoBookmark: (bookmark: Bookmark) => void;
   onGoQuote: (quote: Quote) => void;
 }
@@ -31,6 +46,9 @@ export function ReaderTools({
   chapters,
   where,
   pageNumber,
+  open,
+  onToggle,
+  onClose,
   onGoBookmark,
   onGoQuote,
 }: ReaderToolsProps) {
@@ -39,11 +57,11 @@ export function ReaderTools({
   const { user, configured, loading } = useAuth();
   const book = useBook();
 
-  const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
+  /** Cita o marcador que espera la confirmación para borrarse */
+  const [confirming, setConfirming] = useState<string | null>(null);
   const [card, setCard] = useState<QuoteCardTarget | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
 
   const nearby = bookmarks.filter(
@@ -65,27 +83,6 @@ export function ReaderTools({
     });
   };
 
-  useEffect(() => {
-    if (!open) return;
-    panelRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      buttonRef.current?.focus();
-    };
-    const onDown = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (panelRef.current?.contains(target) || buttonRef.current?.contains(target)) return;
-      setOpen(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onDown);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onDown);
-    };
-  }, [open]);
-
   const chapterName = (index: number | undefined) => {
     const c = chapters.find((x) => x.index === (index ?? 0));
     return c ? `${c.index + 1}. ${c.title.toLocaleLowerCase("es")}` : "";
@@ -99,7 +96,7 @@ export function ReaderTools({
   };
 
   const go = (action: () => void) => {
-    setOpen(false);
+    onClose();
     action();
   };
 
@@ -107,6 +104,29 @@ export function ReaderTools({
     (a, b) => a.chapterIndex - b.chapterIndex || (a.progress ?? 0) - (b.progress ?? 0),
   );
   const sortedQuotes = [...quotes].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  /** Pide confirmar el borrado en la misma fila; el segundo toque lo ejecuta */
+  const deleteRow = (id: string, label: string, onConfirm: () => void) =>
+    confirming === id ? (
+      <div className={styles.confirm} role="group" aria-label={label}>
+        <p className={styles.confirmText}>{label}</p>
+        <button
+          type="button"
+          className={`${styles.act} ${styles.actDanger}`}
+          autoFocus
+          onClick={() => {
+            setConfirming(null);
+            onConfirm();
+          }}
+        >
+          <IconTrash />
+          Sí, borrar
+        </button>
+        <button type="button" className={styles.act} onClick={() => setConfirming(null)}>
+          Cancelar
+        </button>
+      </div>
+    ) : null;
 
   return (
     <>
@@ -119,15 +139,10 @@ export function ReaderTools({
         title={marked ? "Quitar marcador" : "Poner marcador"}
         onClick={toggleBookmark}
       >
-        <svg viewBox="0 0 16 20" width="14" height="18" aria-hidden="true" className={styles.barIcon}>
-          <path
-            d="M2.5 1.5h11v17L8 14.2 2.5 18.5z"
-            fill={marked ? "currentColor" : "none"}
-            stroke="currentColor"
-            strokeWidth="1.1"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <IconBookmark size={18} filled={marked} className={styles.barIcon} />
+        <span className={styles.barLabel} aria-hidden="true">
+          {marked ? "Marcado" : "Marcar"}
+        </span>
       </button>
 
       <a
@@ -138,16 +153,10 @@ export function ReaderTools({
         aria-label={`Descargar la Parte ${partNumber} en PDF`}
         title="Descargar en PDF"
       >
-        <svg viewBox="0 0 16 18" width="14" height="16" aria-hidden="true" className={styles.barIcon}>
-          <path
-            d="M8 1.5v10M4 8l4 4 4-4M2 14.5v2h12v-2"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <IconDownload size={18} className={styles.barIcon} />
+        <span className={styles.barLabel} aria-hidden="true">
+          PDF
+        </span>
       </a>
 
       <button
@@ -155,47 +164,52 @@ export function ReaderTools({
         type="button"
         className={styles.barBtn}
         aria-expanded={open}
-        aria-controls={panelId}
+        aria-controls={open ? panelId : undefined}
+        aria-haspopup="dialog"
         aria-label="Mis citas y marcadores"
         title="Mis citas y marcadores"
-        onClick={() => setOpen((v) => !v)}
+        onClick={onToggle}
       >
-        <svg viewBox="0 0 20 16" width="18" height="14" aria-hidden="true" className={styles.barIcon}>
-          <path d="M1 2h18M1 8h18M1 14h11" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
-        </svg>
+        <IconList size={18} className={styles.barIcon} />
+        <span className={styles.barLabel} aria-hidden="true">
+          Mis citas
+        </span>
       </button>
 
       {open && (
-        <div
-          ref={panelRef}
-          id={panelId}
-          role="dialog"
-          aria-label="Mis citas y marcadores"
-          tabIndex={-1}
-          className={`${styles.settings} ${styles.library}`}
-        >
+        <ReaderSheet id={panelId} title="Mis citas y marcadores" triggerRef={buttonRef} onClose={onClose} wide>
           <section aria-labelledby={`${panelId}-marcadores`}>
             <h3 className={styles.libraryTitle} id={`${panelId}-marcadores`}>
               Marcadores
             </h3>
             {sortedBookmarks.length === 0 ? (
-              <p className={styles.libraryEmpty}>Aún no tienes marcadores en esta parte.</p>
+              <p className={styles.libraryEmpty}>
+                Aún no tienes marcadores. Toca el marcador de la barra para guardar el punto donde vas.
+              </p>
             ) : (
               <ul className={styles.libraryList} role="list">
                 {sortedBookmarks.map((b) => (
-                  <li key={b.id} className={styles.libraryItem}>
-                    <button type="button" className={styles.libraryGo} onClick={() => go(() => onGoBookmark(b))}>
-                      <span>{chapterName(b.chapterIndex)}</span>
-                      <small>{Math.round((b.progress ?? 0) * 100)} % del capítulo</small>
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.libraryAct}
-                      aria-label={`Borrar el marcador de ${chapterName(b.chapterIndex)}`}
-                      onClick={() => void removeBookmark(b.id)}
-                    >
-                      Borrar
-                    </button>
+                  <li key={b.id} className={styles.libraryCard}>
+                    <p className={styles.libraryMeta}>
+                      <span>{chapterName(b.chapterIndex)}</span> · {Math.round((b.progress ?? 0) * 100)} % del capítulo
+                    </p>
+                    {deleteRow(b.id, "¿Borrar este marcador?", () => void removeBookmark(b.id)) ?? (
+                      <div className={styles.acts}>
+                        <button type="button" className={styles.act} onClick={() => go(() => onGoBookmark(b))}>
+                          <IconGo />
+                          Ir
+                        </button>
+                        <button
+                          type="button"
+                          className={`${styles.act} ${styles.actDestructive}`}
+                          aria-label={`Borrar el marcador de ${chapterName(b.chapterIndex)}`}
+                          onClick={() => setConfirming(b.id)}
+                        >
+                          <IconTrash />
+                          Borrar
+                        </button>
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -207,44 +221,60 @@ export function ReaderTools({
               Citas
             </h3>
             {sortedQuotes.length === 0 ? (
-              <p className={styles.libraryEmpty}>Selecciona un texto y elige “Guardar cita”.</p>
+              <p className={styles.libraryEmpty}>
+                Aún no tienes citas. Selecciona un texto en la lectura y elige “Guardar cita”.
+              </p>
             ) : (
               <ul className={styles.libraryList} role="list">
                 {sortedQuotes.map((q) => (
-                  <li key={q.id} className={styles.libraryItem} data-quote>
-                    <button type="button" className={styles.libraryGo} onClick={() => go(() => onGoQuote(q))}>
-                      <span className={styles.quoteText}>“{q.text}”</span>
-                      <small>{q.chapterTitle ? q.chapterTitle.toLocaleLowerCase("es") : chapterName(q.chapterIndex)}</small>
-                    </button>
-                    <div className={styles.libraryActs}>
-                      <button
-                        type="button"
-                        className={styles.libraryAct}
-                        aria-label="Copiar la cita"
-                        onClick={() => void copyQuote(q)}
-                      >
-                        {copied === q.id ? "Copiada" : "Copiar"}
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.libraryAct}
-                        aria-label="Compartir la cita como imagen"
-                        onClick={() => {
-                          setOpen(false);
-                          setCard({ text: q.text, partNumber: q.partNumber, partTitle: q.partTitle || partTitle });
-                        }}
-                      >
-                        Compartir
-                      </button>
-                      <button
-                        type="button"
-                        className={styles.libraryAct}
-                        aria-label="Borrar la cita"
-                        onClick={() => void removeQuote(q.id)}
-                      >
-                        Borrar
-                      </button>
-                    </div>
+                  <li key={q.id} className={styles.libraryCard} data-quote>
+                    <p className={styles.quoteText}>“{q.text}”</p>
+                    <p className={styles.libraryMeta}>
+                      {q.chapterTitle ? q.chapterTitle.toLocaleLowerCase("es") : chapterName(q.chapterIndex)}
+                    </p>
+                    {deleteRow(q.id, "¿Borrar esta cita?", () => void removeQuote(q.id)) ?? (
+                      <div className={styles.acts}>
+                        <button
+                          type="button"
+                          className={styles.act}
+                          aria-label="Ir a la cita en el texto"
+                          onClick={() => go(() => onGoQuote(q))}
+                        >
+                          <IconGo />
+                          Ir
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.act}
+                          aria-label="Copiar la cita"
+                          onClick={() => void copyQuote(q)}
+                        >
+                          {copied === q.id ? <IconCheck /> : <IconCopy />}
+                          {copied === q.id ? "Copiada" : "Copiar"}
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.act}
+                          aria-label="Crear una imagen con la cita"
+                          onClick={() => {
+                            onClose();
+                            setCard({ text: q.text, partNumber: q.partNumber, partTitle: q.partTitle || partTitle });
+                          }}
+                        >
+                          <IconImage />
+                          Imagen
+                        </button>
+                        <button
+                          type="button"
+                          className={`${styles.act} ${styles.actDestructive}`}
+                          aria-label="Borrar la cita"
+                          onClick={() => setConfirming(q.id)}
+                        >
+                          <IconTrash />
+                          Borrar
+                        </button>
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -261,7 +291,7 @@ export function ReaderTools({
               <SignInButton />
             </div>
           )}
-        </div>
+        </ReaderSheet>
       )}
 
       {card && (

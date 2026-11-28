@@ -12,7 +12,7 @@ interface Step {
 
 const STEPS: Step[] = [
   { text: "Selecciona cualquier frase para resaltarla, guardarla como cita o copiarla." },
-  { text: "Con «Compartir» conviertes una frase en una imagen para tus historias." },
+  { text: "Con «Imagen» conviertes una frase en una imagen para tus historias." },
   { text: "El marcador guarda el punto exacto donde vas.", target: "bookmark" },
   {
     text: "En «Aa» cambias entre páginas y lectura continua, el tamaño de letra y el interlineado.",
