@@ -46,7 +46,7 @@ Los agentes están definidos en [`.claude/agents/worker.md`](../.claude/agents/w
 | 4 — Jabi, videos, tienda y sobre mí | ✅ Hecha | 10 / 10 |
 | Ajustes del artista tras la fase 4 | ✅ Hecha | 14 / 14 |
 | Pase de diseño con materiales reales | ⬜ Pendiente | se adelanta si llegan antes los materiales |
-| 5 — Admin ampliado | 🔨 En curso | 9 / 12 + 4 correcciones (F5-C1 a F5-C4) |
+| 5 — Admin ampliado | ✅ Hecha | 9 / 12 + 4 correcciones (F5-C1 a F5-C4) |
 | 6 — Publicación | ⬜ Pendiente | se detalla al empezar |
 
 ---
@@ -731,7 +731,7 @@ Revisión de pendientes con el artista (2026-10-28). Esta lista **no toca** los 
 | F5-09 | Diario del proceso y escritos | Worker | F5-04 | ⏸️ |
 | F5-10 | Libro: partes, capítulos y notas del autor | Worker | F5-03 | ✅ |
 | F5-11 | Newsletter: lista e intereses con exportación CSV | Worker | F5-02, F5-03 | ✅ |
-| F5-12 | Verificación final de la fase | Orquestador | todas | ⬜ |
+| F5-12 | Verificación final de la fase | Orquestador | todas | ✅ (falta push) |
 
 **Orden y paralelo:** F5-01 y F5-03 en paralelo (no comparten archivos) mientras el orquestador hace F5-02. Luego F5-04. Después las secciones del admin (F5-05 a F5-11) de dos en dos o de tres en tres: cada una vive en su carpeta `web/src/components/admin/<sección>/` y su ruta `web/src/app/admin/<sección>/`, y solo usan las piezas comunes de F5-03 sin cambiarlas (si necesitan una pieza común nueva, la pide el orquestador). F5-10 y F5-11 no dependen de F5-04 y pueden ir antes. Solo un agente corre `npm run build` a la vez. No se toca `web/src/components/sky/` salvo lo que pida F5-05 para mover estrellas, y solo si el Pase de movimiento ya cerró.
 
@@ -800,7 +800,7 @@ El artista probó el admin y encontró tres problemas. Se anotan aquí para hace
 
 | ID | Corrección | Depende de | Estado |
 |---|---|---|---|
-| F5-C1 | Las páginas de obras nuevas existen sin volver a compilar | — | ✅ (confirmar en F5-12) |
+| F5-C1 | Las páginas de obras nuevas existen sin volver a compilar | — | ✅ |
 | F5-C2 | Admin por disciplina: Obras como vista general y mapa; crear en Música, Literatura y Proceso | — | ✅ |
 | F5-C3 | Más de un libro: partes, texto y notas por libro | F5-C2 | ✅ |
 | F5-C4a | Retomar F5-08: Fotos y tienda, Sobre mí y redes (transversales) | — | ✅ |
@@ -954,3 +954,4 @@ Vistas previas al compartir y ajustes para Google · rendimiento y accesibilidad
 | 2026-11-27 | F5-C3 | Worker generalizó libros: rutas `/libros/[libro]/...` (lector, antesala solo para BDUEM, PDF, publicación escalonada) y una sola capa `lib/book/paths.ts` con la diferencia de datos (BDUEM sigue en `parts/{n}/chapters`, `authorNotes` y sus claves de lector, reacciones y localStorage de siempre; los libros nuevos van en `books/{slug}/parts/{n}` y `books/{slug}/notes/{id}`, con `bookId` en los datos del lector). En Literatura, cualquier libro tiene Partes, Texto y Notas. Probado en producción (3160, ya detenido) con un libro simulado que no existía en el build: índice, parte y PDF 200; parte futura con cuenta regresiva; inexistentes 404; BDUEM igual. Reviewer: el PDF iba a perder sus fuentes en el despliegue (`outputFileTracingIncludes` apuntaba a la ruta vieja); lo corrigió el orquestador, igual que la pestaña Texto cuando se quita la parte elegida. Compromiso aceptado: el sitio viejo, si sigue en línea, vería el avance y los resaltados de un libro nuevo como si fueran de BDUEM. El orquestador además sacó todas las páginas del admin de la validación de navegación instantánea (`instant = false`), que daba un error en desarrollo. **Pendiente:** publicar en Firestore la regla `books/{bookId}/**` (lectura pública, escritura de admin), ya escrita en `firestore.rules`, con el OK del artista. ✅ |
 | 2026-11-27 | F5 | Con el OK del artista: regla `books/{bookId}/**` publicada con la CLI (probado por REST sin sesión: leer da 404 por documento inexistente, escribir 403). La clave de Cloudinary ya es Master: una subida firmada de prueba (`prueba-admin/prueba-clave`) funcionó y se borró. |
 | 2026-11-27 | — | Next 16.4.3 → 16.4.6 (`eslint-config-next` igual), la versión segura que indica `next upgrade --agent=security`. Tipos, lint y build sin errores; en producción (3170, ya detenido) las rutas dan 200, 308 o 404 según corresponde. `npm audit` sigue marcando `@grpc/grpc-js` dentro de `firebase` (ni la última versión de Firestore lo actualiza); no se fuerza porque el sitio no usa gRPC: el servidor lee por REST y el navegador usa WebChannel. Sitio viejo: `GENERATE_SOURCEMAP=false` pasa del script de build (solo Windows) a `.env.production`. |
+| 2026-11-27 | F5-12 | Verificación del orquestador con la cuenta de admin del artista en el navegador. La importación ya estaba hecha (todo lo local en Firestore). **Música:** se creó una obra con su canción; su página `/musica/<id>` dio 200 al momento, con la canción, y apareció en `/musica` y en el cielo (F5-C1 confirmado con datos reales); se editó el título y se vio al momento; al borrar canción y obra, la página da 404 y no queda rastro. **Literatura:** un escrito creado aparece con sus versos en su página, en `/libros` y en el cielo; al borrarlo se van `works` y `writings`. **Proceso:** una entrada del diario aparece en `/proceso` y en su página; borrada, da 404. Firestore quedó sin documentos de prueba. Sin sesión no se puede escribir (403 por REST). Admin a 390 px sin desborde; las filas de Obras ahora bajan la etiqueta y el enlace de línea en celular. No se ejercitaron por la interfaz Hilos, Fotos y tienda ni Sobre mí (revisados por código y reviewer). Quedan en Firestore restos de pruebas anteriores del artista: el libro `2` ("prueba libro", oculto), la canción `prueba` sin obra y un hilo extra. **Fase 5 terminada**; falta el push. ✅ |
