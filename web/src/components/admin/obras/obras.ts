@@ -14,6 +14,30 @@ export const TYPE_OPTIONS: { value: WorkType; label: string }[] = [
   { value: "escrito", label: "Escrito" },
 ];
 
+/** Tipos de cada disciplina del admin */
+export const MUSIC_TYPES: WorkType[] = ["sencillo", "ep", "album"];
+export const BOOK_TYPES: WorkType[] = ["libro"];
+export const PROCESS_TYPES: WorkType[] = ["proyecto"];
+/** Tipos sin apartado propio: se editan en la vista general */
+export const OTHER_TYPES: WorkType[] = ["video", "puzzle", "escrito"];
+
+/** Apartado del admin donde se edita una obra de ese tipo; `null` si no tiene (se edita en Obras) */
+export function sectionFor(type: WorkType): { href: string; label: string } | null {
+  if (MUSIC_TYPES.includes(type)) return { href: "/admin/musica", label: "Música" };
+  if (BOOK_TYPES.includes(type)) return { href: "/admin/literatura", label: "Literatura" };
+  if (PROCESS_TYPES.includes(type)) return { href: "/admin/proceso", label: "Proceso" };
+  return null;
+}
+
+export type WorkState = "oculta" | "por publicar" | "publicada";
+
+/** Estado de una obra: oculta, sin fecha o con fecha futura (por publicar), o publicada */
+export function workState(work: { hidden?: boolean; releaseDate?: string }, today: string): WorkState {
+  if (work.hidden) return "oculta";
+  if (!work.releaseDate || work.releaseDate > today) return "por publicar";
+  return "publicada";
+}
+
 export const PLATFORM_OPTIONS: { value: WorkLink["platform"]; label: string }[] = [
   { value: "spotify", label: "Spotify" },
   { value: "apple-music", label: "Apple Music" },

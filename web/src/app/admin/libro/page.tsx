@@ -1,5 +1,5 @@
-import { LibroAdmin } from "@/components/admin/libro/LibroAdmin";
+import { redirect } from "next/navigation";
 
 export default function AdminLibroPage() {
-  return <LibroAdmin />;
+  redirect("/admin/literatura");
 }

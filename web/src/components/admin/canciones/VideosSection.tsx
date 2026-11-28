@@ -14,6 +14,8 @@ interface VideosSectionProps {
   tracks: WithId<TrackDoc>[];
   /** Las obras y canciones ya cargaron */
   ready: boolean;
+  /** Si se da, solo muestra y crea los videos de esa obra */
+  workId?: string;
 }
 
 interface Draft {
@@ -29,9 +31,12 @@ interface Draft {
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** Videos extra (colección `videos`) y, de solo lectura, los que se derivan de los links de YouTube de las canciones. */
-export function VideosSection({ works, tracks, ready }: VideosSectionProps) {
+export function VideosSection({ works, tracks: allTracks, ready, workId }: VideosSectionProps) {
   const toast = useToast();
-  const { items, loading, error, save, remove } = useAdminCollection<VideoDoc>("videos");
+  const { items: allItems, loading, error, save, remove } = useAdminCollection<VideoDoc>("videos");
+  // Con una obra fija solo se ven sus videos; los ids libres se siguen calculando contra todos
+  const items = workId ? allItems.filter((v) => v.workId === workId) : allItems;
+  const tracks = workId ? allTracks.filter((t) => t.workId === workId) : allTracks;
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
@@ -46,7 +51,7 @@ export function VideosSection({ works, tracks, ready }: VideosSectionProps) {
 
   const startNew = () => {
     setShowErrors(false);
-    setDraft({ id: null, title: "", url: "", workId: workOptions[0]?.value ?? "", date: today(), base: null });
+    setDraft({ id: null, title: "", url: "", workId: workId ?? workOptions[0]?.value ?? "", date: today(), base: null });
   };
 
   const startEdit = (video: WithId<VideoDoc>) => {
@@ -63,7 +68,7 @@ export function VideosSection({ works, tracks, ready }: VideosSectionProps) {
 
   /** Id libre a partir del título; no choca con otros videos ni con ids de canciones (que el sitio prefiere) */
   const freeId = (title: string) => {
-    const taken = new Set([...items.map((v) => v.id), ...tracks.map((t) => t.id)]);
+    const taken = new Set([...allItems.map((v) => v.id), ...allTracks.map((t) => t.id)]);
     const base = slugify(title) || "video";
     let id = base;
     for (let n = 2; taken.has(id); n += 1) id = `${base}-${n}`;
@@ -83,7 +88,7 @@ export function VideosSection({ works, tracks, ready }: VideosSectionProps) {
       url: draft.url.trim(),
       workId: draft.workId,
       date: draft.date,
-      order: draft.base?.order ?? nextOrder(items),
+      order: draft.base?.order ?? nextOrder(allItems),
     };
     setSaving(true);
     try {
@@ -124,14 +129,16 @@ export function VideosSection({ works, tracks, ready }: VideosSectionProps) {
             onChange={(url) => patch({ url })}
           />
           <div className={styles.grid}>
-            <Field
-              label="Obra ligada"
-              type="select"
-              value={draft.workId}
-              options={workOptions}
-              error={showErrors ? workError : null}
-              onChange={(workId) => patch({ workId })}
-            />
+            {workId ? null : (
+              <Field
+                label="Obra ligada"
+                type="select"
+                value={draft.workId}
+                options={workOptions}
+                error={showErrors ? workError : null}
+                onChange={(next) => patch({ workId: next })}
+              />
+            )}
             <Field label="Fecha" type="date" required value={draft.date} error={showErrors ? dateError : null} onChange={(date) => patch({ date })} />
           </div>
           <div className={styles.row}>

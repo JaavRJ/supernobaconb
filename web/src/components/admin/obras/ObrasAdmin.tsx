@@ -1,54 +1,49 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { Button } from "@/components/admin/Button";
 import { constellations } from "@/content";
 import { useAdminCollection } from "@/lib/admin/useAdminCollection";
+import { ConstellationMap } from "./ConstellationMap";
 import { ObraForm } from "./ObraForm";
-import { typeLabel, type WorkDoc } from "./obras";
+import { OTHER_TYPES, sectionFor, typeLabel, workState, type WorkDoc } from "./obras";
 import styles from "./Obras.module.css";
-
-/** `null` = lista, `"new"` = obra nueva, otro valor = id de la obra que se edita */
-type View = null | "new" | string;
 
 function byOrderThenDate(a: WorkDoc, b: WorkDoc): number {
   return (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id);
 }
 
-/** Admin de obras: lista por constelación, edición y posición en el cielo. */
+/** Vista general de las obras: estado de cada una, enlace a su apartado y mapa del cielo. */
 export function ObrasAdmin() {
   const { items, loading, error, save, remove } = useAdminCollection<WorkDoc>("works");
-  const [view, setView] = useState<View>(null);
-  // Copia de la obra al abrirla: así los cambios en vivo de la lista no pisan lo que se está escribiendo
+  /** Obra de un tipo sin apartado que se edita aquí mismo (copia al abrirla) */
   const [editing, setEditing] = useState<WorkDoc | null>(null);
 
-  const open = (work: WorkDoc | null) => {
-    setEditing(work);
-    setView(work ? work.id : "new");
-  };
-
-  if (view !== null) {
+  if (editing) {
     return (
       <AdminPage title="Obras" description="Datos de la obra, sus imágenes, sus links y su lugar en el cielo.">
-        <ObraForm key={view} initial={editing} works={items} save={save} remove={remove} onClose={() => setView(null)} />
+        <ObraForm
+          key={editing.id}
+          initial={editing}
+          works={items}
+          save={save}
+          remove={remove}
+          types={OTHER_TYPES}
+          onClose={() => setEditing(null)}
+        />
       </AdminPage>
     );
   }
 
   const empty = !loading && !error && items.length === 0;
+  const now = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City" }).format(new Date()); // hora de México, como el sitio
 
   return (
     <AdminPage
       title="Obras"
-      description="Cada obra es una estrella del cielo, dentro de su constelación."
-      actions={
-        empty ? null : (
-          <Button onClick={() => open(null)} disabled={loading || Boolean(error)}>
-            Nueva obra
-          </Button>
-        )
-      }
+      description="Vista general: todas las estrellas del cielo, su estado y su lugar. Cada obra se crea y se edita en su apartado: Música, Literatura o Proceso."
     >
       {loading ? <p className={styles.meta}>Cargando…</p> : null}
       {error ? <p className={styles.alert}>{error}</p> : null}
@@ -56,15 +51,18 @@ export function ObrasAdmin() {
       {constellations.map((c) => {
         const own = items.filter((w) => w.constellation === c.id).sort(byOrderThenDate);
         if (own.length === 0) return null;
+        const visible = own.filter((w) => !w.hidden);
         return (
           <section key={c.id} className={styles.group} aria-label={c.name}>
             <h2 className={styles.groupTitle}>
               {c.name} <span className={styles.facet}>{c.facet}</span>
             </h2>
             <ul className={styles.rows}>
-              {own.map((w) => (
-                <li key={w.id}>
-                  <button type="button" className={styles.row} onClick={() => open(w)}>
+              {own.map((w) => {
+                const state = workState(w, now);
+                const section = sectionFor(w.type);
+                return (
+                  <li key={w.id} className={`${styles.row} ${styles.rowStatic}`}>
                     {w.coverSmallUrl || w.coverUrl ? (
                       // Miniatura de Cloudinary en el admin: no necesita next/image
                       // eslint-disable-next-line @next/next/no-img-element
@@ -79,13 +77,27 @@ export function ObrasAdmin() {
                       </span>
                     </span>
                     <span className={styles.badges}>
-                      {w.hidden ? <span className={styles.badge}>oculta</span> : null}
-                      {!w.releaseDate ? <span className={styles.badge}>por publicar</span> : null}
+                      <span className={styles.badge}>{state}</span>
                     </span>
-                  </button>
-                </li>
-              ))}
+                    {section ? (
+                      <Link className={styles.rowLink} href={`${section.href}?obra=${encodeURIComponent(w.id)}`}>
+                        Editar en {section.label}
+                      </Link>
+                    ) : (
+                      <Button variant="quiet" small onClick={() => setEditing(w)}>
+                        Editar aquí
+                      </Button>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
+            {visible.length > 0 ? (
+              <details className={styles.mapDetails}>
+                <summary className={styles.mapSummary}>Mapa del cielo de {c.name}</summary>
+                <ConstellationMap works={visible} allWorks={items} save={save} />
+              </details>
+            ) : null}
           </section>
         );
       })}
