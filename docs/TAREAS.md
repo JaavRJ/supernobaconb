@@ -48,7 +48,7 @@ Los agentes están definidos en [`.claude/agents/worker.md`](../.claude/agents/w
 | Pase de diseño con materiales reales | ⬜ Pendiente | se adelanta si llegan antes los materiales |
 | 5 — Admin ampliado | ✅ Hecha | 9 / 12 + 4 correcciones (F5-C1 a F5-C4) |
 | 6 — Publicación | 🔨 En curso | 4 / 5 |
-| Ajustes del lector tras pruebas del artista | 🔨 En curso | 0 / 3 |
+| Ajustes del lector tras pruebas del artista | 🔨 En curso | 1 / 3 |
 
 ---
 
@@ -846,7 +846,7 @@ Detectado el 2026-11-28 probando el sitio (escritorio y celular). Diagnóstico d
 
 | ID | Tarea | Quién | Depende de | Estado |
 |---|---|---|---|---|
-| LC-01 | Tarjeta de cita: que siempre se genere y diálogo más claro | Worker | — | 🔨 |
+| LC-01 | Tarjeta de cita: que siempre se genere y diálogo más claro | Worker | — | ✅ |
 | LC-02 | Barra y submenús del lector con heurísticas de usabilidad (escritorio y celular) | Worker | — | 🔨 |
 | LC-03 | Verificación en el navegador a 1440 y 390 px | Orquestador | LC-01, LC-02 | ⬜ |
 
@@ -1034,4 +1034,4 @@ Se detalla al empezar (2026-11-27). Despliegue en **Vercel** (decidido con el ar
 | 2026-11-27 | F6-03/04 | El artista agregó `NEXT_PUBLIC_SITE_URL=https://somoshunder.com` y volvió a desplegar: canonical, `og:url`, `og:image`, JSON-LD, sitemap (sin rastro de `vercel.app`) y robots ya usan `somoshunder.com`. Autorizó `somoshunder.com` en Firebase Auth y confirmó que el inicio de sesión con Google funciona en el dominio. `www.somoshunder.com` está en Vercel con redirección 308, pero los DNS del dominio son de Cloudflare y ahí falta el registro CNAME `www` (los servidores de Cloudflare responden que no existe). ✅ |
 | 2026-11-27 | F6-03 | El artista creó en Cloudflare el CNAME `www` → `2b7a6bfdba8f2bf7.vercel-dns-017.com` (DNS only; un primer intento apuntaba a `ns1.vercel-dns.com`, que es un servidor de nombres). `https://www.somoshunder.com/…` redirige a `https://somoshunder.com/…` con certificado válido. Queda F6-05: qué hacer con el sitio viejo en Firebase Hosting. ✅ |
 | 2026-11-27 | — | Pedido del artista: Supernoba deja de ser la portada de `somoshunder.com` (la raíz será otro proyecto) y vive completo bajo **`/@supernoba`** con `basePath`. Worker: helper `withBasePath()` aplicado en imágenes locales, SVG del cielo, audio y Media Session, PDF, kit de prensa, firma de Cloudinary y vistas previas del admin; canonical, Open Graph, JSON-LD, sitemap y manifest con el prefijo; redirecciones permanentes de las rutas viejas (y `/parte1…4` en un salto) y `/` → `/@supernoba` temporal (307) hasta que el otro proyecto tome la raíz. Con `@` en el `basePath`, Next ponía sin prefijo los íconos de `app/`: pasan a `public/` con `metadata.icons`. Probado en producción local (3195, ya detenido): todo 200 bajo el prefijo, 404 reales, 0 rutas sin prefijo en el HTML de 17 páginas y sus 407 recursos en 200. El orquestador lo revisó en el navegador (portada, cielo, audio, Sobre mí). El proyecto de la raíz necesitará reescribir `/@supernoba` y `/@supernoba/:path*` a este despliegue y servir el `robots.txt` del dominio. |
-
+| 2026-11-28 | LC-01 | Worker arregló la carga de fuentes de la tarjeta (primer nombre de familia, catch y tope de 3 s por carga), quitó el polvo de la zona del texto y las comillas duplicadas, y rehízo el diálogo (título, ✕, acción principal, Copiar imagen, Reintentar). Orquestador revisó las capturas a 1440 y 390 px en un equipo sin fuentes de respaldo. ✅ |

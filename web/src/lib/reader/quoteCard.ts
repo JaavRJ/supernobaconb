@@ -49,10 +49,31 @@ function families(): Families {
   const style = getComputedStyle(document.documentElement);
   const read = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
   return {
-    quote: read("--font-cormorant", "serif"),
-    title: read("--font-uncial", "serif"),
-    ui: read("--font-inter", "sans-serif"),
+    quote: withGeneric(read("--font-cormorant", "serif"), "serif"),
+    title: withGeneric(read("--font-uncial", "serif"), "serif"),
+    ui: withGeneric(read("--font-inter", "sans-serif"), "sans-serif"),
   };
+}
+
+/** Primer nombre de una pila CSS de fuentes: es la única que se puede cargar con `document.fonts.load` */
+function firstFamily(stack: string): string {
+  const first = stack.split(",")[0]?.trim() ?? "";
+  return first || "serif";
+}
+
+/** Añade un genérico al final de la pila para que el canvas siempre tenga con qué dibujar */
+function withGeneric(stack: string, generic: "serif" | "sans-serif"): string {
+  return /(^|,)\s*(serif|sans-serif)\s*$/.test(stack) ? stack : `${stack}, ${generic}`;
+}
+
+/** Carga una cara de fuente sin dejar que un fallo o una demora impida dibujar la tarjeta */
+async function loadFont(descriptor: string, sample: string): Promise<void> {
+  const timeout = new Promise<void>((resolve) => setTimeout(resolve, 3000));
+  const load = document.fonts.load(descriptor, sample).then(
+    () => undefined,
+    () => undefined,
+  );
+  await Promise.race([load, timeout]);
 }
 
 /** Generador pseudoaleatorio con semilla: la misma cita da siempre el mismo cielo */
@@ -78,6 +99,8 @@ function drawDust(
   palette: Palette,
   area: { x: number; y: number; w: number; h: number },
   count: number,
+  /** Zona del texto: ahí no se dibuja polvo para que nunca tape la cita */
+  avoid?: { x: number; y: number; w: number; h: number },
 ) {
   const rand = seeded(seed);
   for (let i = 0; i < count; i++) {
@@ -86,6 +109,7 @@ function drawDust(
     const big = rand() > 0.94;
     const r = big ? 1.8 + rand() * 1.4 : 0.6 + rand() * 1.1;
     const alpha = (big ? 0.7 : 0.25) + rand() * 0.3;
+    if (avoid && x > avoid.x && x < avoid.x + avoid.w && y > avoid.y && y < avoid.y + avoid.h) continue;
     ctx.fillStyle = `rgba(${palette.dust},${alpha.toFixed(2)})`;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -116,7 +140,9 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number
 
 /** Ajusta tamaño y líneas para que la cita quepa; si no cabe ni al mínimo, recorta con "…" */
 function fitQuote(ctx: CanvasRenderingContext2D, family: string, text: string, box: { w: number; h: number }) {
-  const quoted = `“${text.replace(/\s+/g, " ").trim()}”`;
+  // Si la cita ya viene entre comillas, no se duplican
+  const clean = text.replace(/\s+/g, " ").trim().replace(/^[“"«]\s*/, "").replace(/\s*[”"»]$/, "");
+  const quoted = `“${clean}”`;
   for (let size = MAX_SIZE; size >= MIN_SIZE; size -= 2) {
     ctx.font = `italic 400 ${size}px ${family}`;
     const lines = wrapLines(ctx, quoted, box.w);
@@ -217,10 +243,13 @@ export async function renderQuoteCard({ text, partNumber, partTitle, bookTitle, 
   const fam = families();
   const brand = splitTitle(bookTitle);
   const caption = `Parte ${partNumber} · ${partTitle}`.toLocaleUpperCase("es");
+  // Se carga solo el primer nombre de cada familia: las caras "Fallback" de next/font
+  // pueden quedar en error (sin Arial/Times locales) y rechazarían toda la carga.
   await Promise.all([
-    document.fonts.load(`italic 400 64px ${fam.quote}`, text),
-    document.fonts.load(`400 46px ${fam.title}`, bookTitle.toLocaleUpperCase("es")),
-    document.fonts.load(`400 30px ${fam.ui}`, `${caption} @supernobaconb`),
+    loadFont(`italic 400 64px ${firstFamily(fam.quote)}`, text),
+    loadFont(`400 46px ${firstFamily(fam.title)}`, bookTitle.toLocaleUpperCase("es")),
+    loadFont(`400 30px ${firstFamily(fam.ui)}`, `${caption} @supernobaconb`),
+    loadFont(`500 30px ${firstFamily(fam.ui)}`, "@supernobaconb"),
   ]);
 
   const canvas = document.createElement("canvas");
@@ -235,7 +264,8 @@ export async function renderQuoteCard({ text, partNumber, partTitle, bookTitle, 
 
   ctx.fillStyle = palette.bg;
   ctx.fillRect(0, 0, W, H);
-  drawDust(ctx, text, palette, { x: 0, y: 0, w: W, h: H }, 260);
+  const textBox = { x: 130, y: 260, w: W - 260, h: 1190 };
+  drawDust(ctx, text, palette, { x: 0, y: 0, w: W, h: H }, 260, variant === "polaroid" ? undefined : textBox);
 
   if (variant === "polaroid") {
     // Marco blanco con borde inferior ancho; la foto es un cuadro negro con su propio polvo
@@ -250,12 +280,13 @@ export async function renderQuoteCard({ text, partNumber, partTitle, bookTitle, 
     ctx.beginPath();
     ctx.rect(photo.x, photo.y, photo.w, photo.h);
     ctx.clip();
-    drawDust(ctx, `${text}·p`, NIGHT, photo, 90);
+    const photoText = { x: photo.x + 50, y: photo.y + 40, w: photo.w - 100, h: photo.h - 80 };
+    drawDust(ctx, `${text}·p`, NIGHT, photo, 90, photoText);
     ctx.restore();
-    drawQuote(ctx, fam.quote, text, "#ffffff", { x: photo.x + 50, y: photo.y + 40, w: photo.w - 100, h: photo.h - 80 });
+    drawQuote(ctx, fam.quote, text, "#ffffff", photoText);
     drawCaption(ctx, fam.ui, caption, "#000000", W / 2, 1410, frame.w - 100);
   } else {
-    drawQuote(ctx, fam.quote, text, palette.fg, { x: 130, y: 260, w: W - 260, h: 1190 });
+    drawQuote(ctx, fam.quote, text, palette.fg, textBox);
     drawCaption(ctx, fam.ui, caption, palette.muted, W / 2, 1540, W - 200);
   }
 
