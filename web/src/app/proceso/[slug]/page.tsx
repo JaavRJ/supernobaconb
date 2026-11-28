@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { DiaryEntryView } from "@/components/diary/DiaryEntryView";
 import { ProjectView } from "@/components/projects/ProjectView";
 import { content, type Content } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 /** La primera visita a un slug no listado espera la página completa (y su 404) */
 export const ensureStatic = "navigation";
@@ -28,9 +29,25 @@ export async function generateMetadata({ params }: PageProps<"/proceso/[slug]">)
   const { slug } = await params;
   const c = await content();
   const entry = c.getDiaryEntry(slug);
-  if (entry) return { title: entry.title, description: entry.paragraphs[0] };
+  if (entry) {
+    const photo = entry.images?.[0];
+    return pageMetadata({
+      title: entry.title,
+      description: entry.paragraphs[0],
+      path: `/proceso/${entry.id}`,
+      image: photo ? { url: photo.src, alt: photo.alt } : undefined,
+      type: "article",
+    });
+  }
   const project = findProject(c, slug);
-  return project ? { title: project.work.title, description: project.work.summary } : {};
+  if (!project) return {};
+  const { work } = project;
+  return pageMetadata({
+    title: work.title,
+    description: work.summary,
+    path: `/proceso/${work.id}`,
+    image: work.coverUrl ? { url: work.coverUrl, alt: `Portada de ${work.title}` } : undefined,
+  });
 }
 
 export default async function ProcesoSlugPage({ params }: PageProps<"/proceso/[slug]">) {

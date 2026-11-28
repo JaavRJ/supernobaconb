@@ -1,10 +1,13 @@
+import { pageMetadata } from "@/lib/seo/metadata";
 import { Discography } from "@/components/music/Discography";
 import styles from "./page.module.css";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Música",
-  description: "Los sencillos de Supernoba: la constelación y la lista, con dónde escucharlos.",
-};
+  description:
+    "Los sencillos de Supernoba: la constelación y la lista, con dónde escucharlos.",
+  path: "/musica",
+});
 
 export default function MusicaPage() {
   return (

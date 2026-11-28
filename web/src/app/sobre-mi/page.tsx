@@ -3,12 +3,20 @@ import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
 import { content } from "@/lib/content";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { personSchema } from "@/lib/seo/schema";
 import { StarWord } from "@/components/brand/StarWord";
 import { AboutPhotos } from "@/components/about/AboutPhotos";
 import styles from "./page.module.css";
 
 export async function generateMetadata() {
-  return { title: "Sobre mí", description: (await content()).bio.es.medium };
+  return pageMetadata({
+    title: "Sobre mí",
+    description: (await content()).bio.es.medium,
+    path: "/sobre-mi",
+    image: { url: "/fotos/retrato.webp", alt: "Retrato de Javier, Supernoba, en blanco y negro" },
+  });
 }
 
 const FACETS = [
@@ -59,6 +67,7 @@ export default async function SobreMiPage() {
 
   return (
     <div className={styles.page}>
+      <JsonLd data={personSchema({ image: "/fotos/retrato.webp", description: bio.es.short })} />
       <header className={styles.header}>
         <div className={styles.portrait}>
           <div className={styles.polaroid}>
