@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { withBasePath } from "@/lib/base-path";
 import { getAdminIdToken } from "@/lib/admin/token";
 import { Button } from "./Button";
 import styles from "./MediaUpload.module.css";
@@ -43,7 +44,7 @@ interface Signature {
 
 async function requestSignature(folder: string, resourceType: "image" | "video"): Promise<Signature> {
   const idToken = await getAdminIdToken();
-  const res = await fetch("/api/admin/cloudinary-signature", {
+  const res = await fetch(withBasePath("/api/admin/cloudinary-signature"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ idToken, folder, resourceType }),
@@ -141,10 +142,10 @@ export function MediaUpload({ kind, label, folder, value, onUploaded, disabled }
       {value && kind === "image" ? (
         // Vista previa de un archivo de Cloudinary recién elegido: no necesita optimización de next/image
         // eslint-disable-next-line @next/next/no-img-element
-        <img className={styles.preview} src={value} alt="" />
+        <img className={styles.preview} src={withBasePath(value)} alt="" />
       ) : null}
-      {value && kind === "audio" ? <audio className={styles.audio} src={value} controls preload="none" /> : null}
-      {value && kind === "video" ? <video className={styles.preview} src={value} controls preload="metadata" /> : null}
+      {value && kind === "audio" ? <audio className={styles.audio} src={withBasePath(value)} controls preload="none" /> : null}
+      {value && kind === "video" ? <video className={styles.preview} src={withBasePath(value)} controls preload="metadata" /> : null}
       <div className={styles.row}>
         <input
           ref={inputRef}

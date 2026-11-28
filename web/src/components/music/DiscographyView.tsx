@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { withBasePath } from "@/lib/base-path";
 import { usePlayer } from "@/components/player/PlayerProvider";
 import type { PlayerTrack } from "@/types/content";
 import styles from "./Discography.module.css";
@@ -61,7 +62,7 @@ function Row({ item }: { item: DiscographyItem }) {
     <li className={`${styles.row} ${item.upcoming ? styles.upcoming : ""}`}>
       <div className={styles.cover}>
         {item.coverUrl ? (
-          <Image src={item.coverUrl} alt="" width={240} height={240} sizes="(max-width: 639px) 96px, 120px" />
+          <Image src={withBasePath(item.coverUrl)} alt="" width={240} height={240} sizes="(max-width: 639px) 96px, 120px" />
         ) : (
           <span aria-hidden="true">{title}</span>
         )}

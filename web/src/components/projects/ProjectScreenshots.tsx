@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { withBasePath } from "@/lib/base-path";
 import { Lightbox } from "@/components/media/Lightbox";
 import type { ProjectScreenshot } from "@/types/content";
 import styles from "./ProjectScreenshots.module.css";
@@ -29,7 +30,7 @@ export function ProjectScreenshots({ screenshots }: { screenshots: ProjectScreen
       >
         <Image
           className={styles.image}
-          src={shot.src}
+          src={withBasePath(shot.src)}
           width={shot.width}
           height={shot.height}
           alt=""

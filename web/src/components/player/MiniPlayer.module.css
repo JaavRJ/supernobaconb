@@ -42,7 +42,7 @@
   grid-area: thumb;
   width: 40px;
   height: 40px;
-  background: url("/brand/estrella.jpg") center / 70% no-repeat, #0c1226;
+  background: var(--star-image) center / 70% no-repeat, #0c1226;
   border-radius: 6px;
 }
 

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
+import { withBasePath } from "@/lib/base-path";
 import { content } from "@/lib/content";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -73,7 +74,7 @@ export default async function SobreMiPage() {
           <div className={styles.polaroid}>
             <Image
               className={styles.portraitImg}
-              src="/fotos/retrato.webp"
+              src={withBasePath("/fotos/retrato.webp")}
               width={1076}
               height={1434}
               alt="Retrato de Javier, Supernoba, en blanco y negro, con una estrella dibujada en la mejilla"
@@ -138,7 +139,7 @@ export default async function SobreMiPage() {
             return (
               <li key={d.file}>
                 <a
-                  href={`/prensa/${d.file}`}
+                  href={withBasePath(`/prensa/${d.file}`)}
                   download
                   className={`${styles.download} ${d.primary ? styles.primary : ""}`}
                 >

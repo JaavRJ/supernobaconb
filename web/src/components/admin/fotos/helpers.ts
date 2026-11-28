@@ -1,3 +1,4 @@
+import { withBasePath } from "@/lib/base-path";
 import type { Photo, Product } from "@/types/content";
 
 /** Foto tal como se guarda en Firestore: `order` ordena la galería */
@@ -57,7 +58,7 @@ export function sortByOrder<T extends { id: string; order?: number }>(items: rea
 export function thumbUrl(src: string, width = 480): string {
   const marker = "/image/upload/";
   const at = src.indexOf(marker);
-  if (!src.includes("res.cloudinary.com") || at === -1) return src;
+  if (!src.includes("res.cloudinary.com") || at === -1) return withBasePath(src);
   const head = src.slice(0, at + marker.length);
   return `${head}f_auto,q_auto,w_${width}/${src.slice(at + marker.length)}`;
 }

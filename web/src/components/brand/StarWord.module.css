@@ -7,7 +7,7 @@
 }
 
 /*
- * La estrella es una máscara de luminancia sobre /brand/estrella.jpg (blanco sobre negro):
+ * La estrella es una máscara de luminancia sobre brand/estrella.jpg (blanco sobre negro):
  * se ve bien sobre cualquier fondo, también dentro de cabeceras con z-index o backdrop-filter.
  * Para usar la imagen suelta sobre fondo oscuro (núcleos, miniaturas) se puede aplicar
  * `mix-blend-mode: screen`, pero ningún ancestro entre la imagen y el fondo puede crear un
@@ -20,7 +20,7 @@
   margin: 0 0.02em;
   vertical-align: -0.1em;
   background-color: currentColor;
-  mask: url("/brand/estrella.jpg") center / contain no-repeat;
+  mask: var(--star-image) center / contain no-repeat;
   mask-mode: luminance;
   transform: scale(1.35);
 }

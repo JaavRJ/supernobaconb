@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { withBasePath } from "@/lib/base-path";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { Button } from "@/components/admin/Button";
 import { useAdminCollection, type WithId } from "@/lib/admin/useAdminCollection";
@@ -145,7 +146,7 @@ export function DisciplineWorks({ title, description, newLabel, emptyText, types
                   {w.coverSmallUrl || w.coverUrl ? (
                     // Miniatura de Cloudinary en el admin: no necesita next/image
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img className={styles.thumb} src={w.coverSmallUrl || w.coverUrl} alt="" loading="lazy" />
+                    <img className={styles.thumb} src={withBasePath(w.coverSmallUrl || w.coverUrl)} alt="" loading="lazy" />
                   ) : (
                     <span className={styles.thumb} aria-hidden="true" />
                   )}

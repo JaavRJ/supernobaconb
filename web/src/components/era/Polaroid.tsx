@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { withBasePath } from "@/lib/base-path";
 import styles from "./Polaroid.module.css";
 
 interface PolaroidProps {
@@ -23,7 +24,7 @@ export function Polaroid({ src, alt, rotate = 0, size = "lg", priority }: Polaro
       {src ? (
         <Image
           className={styles.photo}
-          src={src}
+          src={withBasePath(src)}
           alt={alt}
           width={px.w * 2}
           height={px.h * 2}

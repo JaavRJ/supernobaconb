@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { withBasePath } from "@/lib/base-path";
 import type { PlayerTrack } from "@/types/content";
 
 /** Segundos a partir de los cuales "anterior" reinicia la canción en vez de retroceder */
@@ -66,7 +67,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !currentUrl) return;
-    audio.src = currentUrl;
+    audio.src = withBasePath(currentUrl);
     audio.play().catch(() => {
       // El navegador puede bloquear la reproducción; los eventos "play"/"pause" mantienen el estado
     });
@@ -165,7 +166,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       artist: "Supernoba",
       album: work?.title ?? "",
       artwork: work?.coverSmallUrl
-        ? [{ src: work.coverSmallUrl, sizes: "512x512", type: "image/jpeg" }]
+        ? [{ src: withBasePath(work.coverSmallUrl), sizes: "512x512", type: "image/jpeg" }]
         : [],
     });
     const handlers: [MediaSessionAction, MediaSessionActionHandler | null][] = [

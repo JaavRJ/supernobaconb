@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { CSSProperties } from "react";
 import Image from "next/image";
+import { withBasePath } from "@/lib/base-path";
 import { Lightbox } from "@/components/media/Lightbox";
 import type { Photo } from "@/types/content";
 import styles from "./AboutPhotos.module.css";
@@ -28,7 +29,7 @@ export function AboutPhotos({ photos }: { photos: Photo[] }) {
             >
               <Image
                 className={styles.photo}
-                src={photo.src}
+                src={withBasePath(photo.src)}
                 width={photo.width}
                 height={photo.height}
                 alt=""
