@@ -6,12 +6,13 @@ export interface AdminSection {
 }
 
 export const adminSections: AdminSection[] = [
-  { href: "/admin/obras", label: "Obras", description: "Sencillos, EP y álbumes, y su lugar en el cielo." },
-  { href: "/admin/canciones", label: "Canciones", description: "Letras, créditos, audios y videos." },
+  { href: "/admin/obras", label: "Obras", description: "Vista general de todas las obras y su lugar en el cielo." },
+  { href: "/admin/musica", label: "Música", description: "Sencillos, EP y álbumes con sus canciones y videos." },
+  { href: "/admin/literatura", label: "Literatura", description: "Libros (partes, texto y notas) y escritos." },
+  { href: "/admin/proceso", label: "Proceso", description: "supernobaconb.web, otros proyectos y el diario." },
   { href: "/admin/hilos", label: "Hilos y nebulosa", description: "Conexiones entre obras y señales de la nebulosa." },
-  { href: "/admin/fotos", label: "Fotos y tienda", description: "Galería, productos, Sobre mí y redes." },
-  { href: "/admin/diario", label: "Diario y escritos", description: "Entradas del proceso, letras, poemas y textos." },
-  { href: "/admin/libro", label: "Libro", description: "Partes, capítulos y notas del autor." },
+  { href: "/admin/fotos", label: "Fotos y tienda", description: "Galería y productos." },
+  { href: "/admin/sobre-mi", label: "Sobre mí y redes", description: "Biografía, redes y contacto." },
   { href: "/admin/newsletter", label: "Newsletter", description: "Suscriptores y descarga de la lista." },
   { href: "/admin/importar", label: "Importar", description: "Pasar el contenido local a Firestore." },
 ];

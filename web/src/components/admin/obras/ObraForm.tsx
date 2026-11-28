@@ -29,6 +29,12 @@ interface ObraFormProps {
   save: (id: string, data: WorkDoc) => Promise<void>;
   remove: (id: string) => Promise<void>;
   onClose: () => void;
+  /** Tipos que ofrece el selector (el de la obra que se edita siempre está); sin esto, todos */
+  types?: WorkType[];
+  /** Constelación fija: la obra nueva nace en ella y el selector no se muestra */
+  constellation?: ConstellationId;
+  /** Se llama con la obra guardada en vez de cerrar el formulario (para seguir en la misma pantalla) */
+  onSaved?: (work: WorkDoc) => void;
 }
 
 interface References {
@@ -50,7 +56,7 @@ async function countReferences(workId: string): Promise<References> {
 const URL_START = /^https?:\/\//i;
 
 /** Crear o editar una obra: datos, imágenes, links y posición en el cielo. */
-export function ObraForm({ initial, works, save, remove, onClose }: ObraFormProps) {
+export function ObraForm({ initial, works, save, remove, onClose, types, constellation, onSaved }: ObraFormProps) {
   const toast = useToast();
   const isNew = initial === null;
   const [draft, setDraft] = useState<WorkDoc>(
@@ -58,8 +64,8 @@ export function ObraForm({ initial, works, save, remove, onClose }: ObraFormProp
       initial ?? {
         id: "",
         title: "",
-        constellation: "supernoba",
-        type: "sencillo",
+        constellation: constellation ?? "supernoba",
+        type: types?.[0] ?? "sencillo",
         era: getCurrentEra()?.id ?? eras[0].id,
         role: "orbita",
         summary: "",
@@ -135,12 +141,18 @@ export function ObraForm({ initial, works, save, remove, onClose }: ObraFormProp
     setSaving(true);
     try {
       await save(draft.id, data);
-      onClose();
+      if (onSaved) {
+        setSaving(false);
+        onSaved(data);
+      } else {
+        onClose();
+      }
     } catch {
       setSaving(false);
     }
   };
 
+  const typeOptions = types ? TYPE_OPTIONS.filter((o) => types.includes(o.value) || o.value === draft.type) : TYPE_OPTIONS;
   const siblings = works.filter((w) => w.id !== draft.id);
   const refText =
     refs && (refs.threads > 0 || refs.tracks > 0)
@@ -177,18 +189,20 @@ export function ObraForm({ initial, works, save, remove, onClose }: ObraFormProp
           <p className={styles.meta}>Id: {draft.id}</p>
         )}
         <div className={styles.grid}>
-          <Field
-            label="Constelación"
-            type="select"
-            value={draft.constellation}
-            options={constellations.map((c) => ({ value: c.id, label: c.name }))}
-            onChange={(v) => set({ constellation: v as ConstellationId })}
-          />
+          {constellation ? null : (
+            <Field
+              label="Constelación"
+              type="select"
+              value={draft.constellation}
+              options={constellations.map((c) => ({ value: c.id, label: c.name }))}
+              onChange={(v) => set({ constellation: v as ConstellationId })}
+            />
+          )}
           <Field
             label="Tipo"
             type="select"
             value={draft.type}
-            options={TYPE_OPTIONS}
+            options={typeOptions}
             onChange={(v) => setIdentity({ type: v as WorkType })}
           />
           <Field
@@ -320,7 +334,7 @@ export function ObraForm({ initial, works, save, remove, onClose }: ObraFormProp
       </section>
 
       {draft.parts && draft.parts.length > 0 ? (
-        <p className={styles.meta}>Las partes del libro se editan en la sección Libro; aquí se conservan tal cual.</p>
+        <p className={styles.meta}>Las partes del libro se editan en Literatura, debajo de los datos del libro; aquí se conservan tal cual.</p>
       ) : null}
 
       <div className={styles.actions}>

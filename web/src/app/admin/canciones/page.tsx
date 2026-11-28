@@ -1,8 +1,5 @@
-import type { Metadata } from "next";
-import { CancionesAdmin } from "@/components/admin/canciones/CancionesAdmin";
-
-export const metadata: Metadata = { title: "Canciones · Admin" };
+import { redirect } from "next/navigation";
 
 export default function AdminCancionesPage() {
-  return <CancionesAdmin />;
+  redirect("/admin/musica");
 }

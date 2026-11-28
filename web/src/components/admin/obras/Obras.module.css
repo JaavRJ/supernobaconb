@@ -51,6 +51,38 @@
   outline-offset: 2px;
 }
 
+.rowStatic {
+  flex-wrap: wrap;
+  cursor: default;
+}
+
+.rowLink {
+  margin-left: auto;
+  color: var(--era-accent);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.mapDetails {
+  border: 1px solid var(--era-line);
+  border-radius: var(--radius-md);
+}
+
+.mapSummary {
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.mapBox {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: 0 var(--space-4) var(--space-4);
+}
+
 .thumb {
   flex: none;
   width: 44px;
