@@ -1,11 +1,14 @@
+import { pageMetadata } from "@/lib/seo/metadata";
 import { DiaryList } from "@/components/diary/DiaryList";
 import { ProjectFeatured } from "@/components/projects/ProjectFeatured";
 import styles from "./page.module.css";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Proceso",
-  description: "El proceso de Supernoba: notas, demos y detrás de cámaras de cómo nacen las obras.",
-};
+  description:
+    "El proceso de Supernoba: notas, demos y detrás de cámaras de cómo nacen las obras.",
+  path: "/proceso",
+});
 
 export default function ProcesoPage() {
   return (

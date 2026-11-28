@@ -1,13 +1,15 @@
+import { pageMetadata } from "@/lib/seo/metadata";
 import { content } from "@/lib/content";
 import { PhotoGallery } from "@/components/videos/PhotoGallery";
 import { VideoList } from "@/components/videos/VideoList";
 import styles from "./page.module.css";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Videos",
   description:
     "Los videoclips de Supernoba y fotos del universo de Brillo de una Estrella Muerta.",
-};
+  path: "/videos",
+});
 
 export default async function VideosPage() {
   const c = await content();

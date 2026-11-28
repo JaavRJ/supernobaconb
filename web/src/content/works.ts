@@ -33,7 +33,7 @@ export const works: Work[] = [
     era: "bduem",
     role: "orbita",
     releaseDate: "2026-03-13",
-    summary: "Sencillo de la era BDUEM.",
+    summary: "Sencillo de Supernoba.",
     links: [
       { platform: "spotify", url: "https://open.spotify.com/album/3vixCWmufO5Wv8LcvefZGw" },
       { platform: "apple-music", url: "https://music.apple.com/es/album/rulos-single/1882648270" },

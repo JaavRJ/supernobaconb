@@ -3,6 +3,7 @@ import { WritingView } from "@/components/literature/WritingView";
 import { EraTheme } from "@/components/theme/EraTheme";
 import { getEra } from "@/content";
 import { content } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 /** La primera visita a un slug no listado espera la página completa (y su 404) */
 export const ensureStatic = "navigation";
@@ -19,7 +20,14 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/libros/escritos/[slug]">) {
   const { slug } = await params;
   const work = (await content()).getWriting(slug);
-  return { title: work?.title, description: work?.summary };
+  if (!work) return {};
+  return pageMetadata({
+    title: work.title,
+    description: work.summary,
+    path: work.href,
+    image: work.coverUrl ? { url: work.coverUrl, alt: `Portada de ${work.title}` } : undefined,
+    type: "article",
+  });
 }
 
 export default async function EscritoPage({ params }: PageProps<"/libros/escritos/[slug]">) {

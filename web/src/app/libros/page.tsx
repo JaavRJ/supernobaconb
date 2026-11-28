@@ -1,13 +1,15 @@
+import { pageMetadata } from "@/lib/seo/metadata";
 import { BookPiece } from "@/components/literature/BookPiece";
 import { WritingsList } from "@/components/literature/WritingsList";
 import { content } from "@/lib/content";
 import styles from "./page.module.css";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Literatura",
   description:
     "Los libros y escritos de noba, el que escribe: Brillo de una Estrella Muerta, letras y textos.",
-};
+  path: "/libros",
+});
 
 export default async function LibrosPage() {
   const c = await content();

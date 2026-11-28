@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import { ReleaseView } from "@/components/music/ReleaseView";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { EraTheme } from "@/components/theme/EraTheme";
 import { getEra } from "@/content";
 import { content, type Content } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { musicSchema } from "@/lib/seo/schema";
 
 /** La primera visita a un slug no listado espera la página completa (y su 404) */
 export const ensureStatic = "navigation";
@@ -23,7 +26,14 @@ function findSong(c: Content, slug: string) {
 export async function generateMetadata({ params }: PageProps<"/musica/[slug]">) {
   const { slug } = await params;
   const work = findSong(await content(), slug);
-  return { title: work?.title, description: work?.summary };
+  if (!work) return {};
+  return pageMetadata({
+    title: work.title,
+    description: work.summary,
+    path: work.href,
+    image: work.coverUrl ? { url: work.coverUrl, alt: `Portada de ${work.title}` } : undefined,
+    type: "music.song",
+  });
 }
 
 export default async function MusicaWorkPage({ params }: PageProps<"/musica/[slug]">) {
@@ -36,6 +46,7 @@ export default async function MusicaWorkPage({ params }: PageProps<"/musica/[slu
 
   return (
     <EraTheme era={era}>
+      <JsonLd data={musicSchema(work)} />
       <ReleaseView work={work} era={era} tracks={c.toPlayerTracks(c.getTracksForWork(work.id))} />
     </EraTheme>
   );

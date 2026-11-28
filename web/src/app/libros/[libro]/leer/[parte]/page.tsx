@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { PartFallback, PartView } from "@/components/reader/PartView";
 import { EraTheme } from "@/components/theme/EraTheme";
 import { ReaderDataProvider } from "@/lib/reader";
-import { getBook, getBookEra, getBookIds, getBookParts, getPartMeta, parsePartSlug, partSlug } from "@/lib/book";
+import { getBook, getBookEra, getBookIds, getBookParts, getPartMeta, parsePartSlug, partHref, partSlug } from "@/lib/book";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 /** La primera visita a un slug no listado espera la página completa (y su 404) */
 export const ensureStatic = "navigation";
@@ -25,10 +26,14 @@ export async function generateMetadata({ params }: PageProps<"/libros/[libro]/le
   const n = book ? await parsePartSlug(libro, parte) : null;
   const meta = n === null ? undefined : await getPartMeta(libro, n);
   if (!book || !meta) return {};
-  return {
-    title: { absolute: `Parte ${meta.number}: ${meta.title} — ${book.title}` },
+  return pageMetadata({
+    title: `Parte ${meta.number}: ${meta.title} — ${book.title}`,
+    absoluteTitle: true,
     description: meta.subtitle ? `${book.title}. ${meta.subtitle}.` : book.title,
-  };
+    path: partHref(book.id, meta.number),
+    image: book.coverUrl ? { url: book.coverUrl, alt: `Portada de ${book.title}` } : undefined,
+    type: "article",
+  });
 }
 
 export default async function ReadPartPage({ params }: PageProps<"/libros/[libro]/leer/[parte]">) {

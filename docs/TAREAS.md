@@ -47,7 +47,7 @@ Los agentes están definidos en [`.claude/agents/worker.md`](../.claude/agents/w
 | Ajustes del artista tras la fase 4 | ✅ Hecha | 14 / 14 |
 | Pase de diseño con materiales reales | ⬜ Pendiente | se adelanta si llegan antes los materiales |
 | 5 — Admin ampliado | ✅ Hecha | 9 / 12 + 4 correcciones (F5-C1 a F5-C4) |
-| 6 — Publicación | ⬜ Pendiente | se detalla al empezar |
+| 6 — Publicación | 🔨 En curso | 1 / 5 |
 
 ---
 
@@ -844,12 +844,36 @@ Cuando lleguen portadas, fotos y la estética de cada era (se adelanta si llegan
 Obras, eras, hilos, señales y posiciones en el cielo · canciones y audios · videos y productos · newsletter con intereses · migrar los datos locales a Firestore.
 
 ### Fase 6 — Publicación
-Vistas previas al compartir y ajustes para Google · rendimiento y accesibilidad · reglas de Firestore · despliegue en **Vercel** (decidido con el artista el 2026-11-27).
-- Proyecto de Vercel con raíz `web/`; variables de entorno de Firebase (`NEXT_PUBLIC_FIREBASE_*`) y Cloudinary (`CLOUDINARY_API_SECRET` solo del servidor).
-- Firebase Auth: agregar el dominio de Vercel y el dominio propio a los dominios autorizados (si no, falla el inicio de sesión con Google del admin y del lector).
-- Probar en el despliegue: PDF del libro (fuentes por `outputFileTracingIncludes`), refresco del admin (`updateTag`), páginas de obras nuevas.
-- Revisar con el artista si basta el plan Hobby (uso no comercial) o hace falta Pro; el cambio de dominio (DNS desde Firebase Hosting) se hace al publicar.
+Se detalla al empezar (2026-11-27). Despliegue en **Vercel** (decidido con el artista); Firebase se queda para Auth y Firestore, y Cloudinary para archivos.
 
+| ID | Tarea | Quién | Depende de | Estado |
+|---|---|---|---|---|
+| F6-01 | Vistas previas al compartir y ajustes para Google | Worker | — | ✅ |
+| F6-02 | Auditoría de accesibilidad y rendimiento, y correcciones | Orquestador + Worker | F6-01 | ⬜ |
+| F6-03 | Proyecto en Vercel: raíz `web/`, variables y dominios autorizados en Firebase Auth | Artista + Orquestador | — | ⬜ |
+| F6-04 | Verificación en el despliegue de Vercel | Orquestador | F6-01, F6-02, F6-03 | ⬜ |
+| F6-05 | Cambio de dominio y retiro del sitio viejo | Artista + Orquestador | F6-04 | ⬜ |
+
+#### F6-01 — Vistas previas al compartir y ajustes para Google
+- **Terminado cuando:**
+  - `metadataBase` sale de `NEXT_PUBLIC_SITE_URL`, si no de `VERCEL_PROJECT_PRODUCTION_URL` (Vercel), si no `http://localhost:3000`; se documenta en `web/.env.example`.
+  - Open Graph y Twitter (`summary_large_image`) en todo el sitio: título, descripción, `locale es_MX`, nombre del sitio. Cada obra, libro, parte, escrito y entrada del diario usa su portada o foto cuando la tiene; el resto usa una imagen generada con `next/og` con la identidad (fondo cósmico, SUPERN✦BA). Ninguna imagen ni texto revela la era 2.
+  - `sitemap.ts` con las rutas públicas y las páginas de contenido publicadas (sin ocultas, sin las que aún no salen, sin puzzles ni admin), leído de `getContent()`; `robots.ts` que bloquea `/admin`, `/api` y los puzzles y enlaza el sitemap.
+  - URL canónica por página; íconos (`icon`, `apple-icon`) a partir de la estrella-brújula; `manifest` mínimo con los colores del sitio.
+  - Datos estructurados JSON-LD donde aporten: el artista (`Person`/`MusicGroup`) en la portada o Sobre mí, `MusicRecording`/`MusicAlbum` en los sencillos, `Book` en el libro.
+  - Tipos, lint y build sin errores; las etiquetas verificadas en el HTML de producción.
+
+#### F6-02 — Auditoría de accesibilidad y rendimiento
+- Lighthouse (móvil y escritorio) en producción local sobre portada, `/musica`, un sencillo, `/libros/bduem`, el lector, `/proceso`, `/sobre-mi`; corregir lo que baje de 90 en accesibilidad y buenas prácticas, y lo que pese en rendimiento (LCP, CLS, JS no usado). Se repite en el despliegue (F6-04).
+
+#### F6-03 — Proyecto en Vercel
+- El artista crea el proyecto importando el repositorio de GitHub (rama de producción a decidir; mientras, `artista` como vista previa), con **Root Directory** `web`. Variables: las siete `NEXT_PUBLIC_FIREBASE_*`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` y `NEXT_PUBLIC_SITE_URL` cuando haya dominio. En Firebase Auth → dominios autorizados: el dominio de Vercel y el propio. Revisar si basta el plan Hobby (uso no comercial) o hace falta Pro.
+
+#### F6-04 — Verificación en el despliegue
+- Rutas 200/308/404 como en local, PDF del libro con sus fuentes, inicio de sesión con Google en el lector y el admin, guardar en el admin y verlo al momento (`updateTag`), una obra nueva con su página, vistas previas comprobadas con un validador de Open Graph, Lighthouse otra vez.
+
+#### F6-05 — Cambio de dominio
+- Con el OK del artista: apuntar el dominio a Vercel, `NEXT_PUBLIC_SITE_URL`, redirecciones del sitio viejo que falten, y decidir qué pasa con Firebase Hosting (el sitio viejo).
 ---
 
 ## Registro
@@ -960,3 +984,4 @@ Vistas previas al compartir y ajustes para Google · rendimiento y accesibilidad
 | 2026-11-27 | — | Next 16.4.3 → 16.4.6 (`eslint-config-next` igual), la versión segura que indica `next upgrade --agent=security`. Tipos, lint y build sin errores; en producción (3170, ya detenido) las rutas dan 200, 308 o 404 según corresponde. `npm audit` sigue marcando `@grpc/grpc-js` dentro de `firebase` (ni la última versión de Firestore lo actualiza); no se fuerza porque el sitio no usa gRPC: el servidor lee por REST y el navegador usa WebChannel. Sitio viejo: `GENERATE_SOURCEMAP=false` pasa del script de build (solo Windows) a `.env.production`. |
 | 2026-11-27 | F5-12 | Verificación del orquestador con la cuenta de admin del artista en el navegador. La importación ya estaba hecha (todo lo local en Firestore). **Música:** se creó una obra con su canción; su página `/musica/<id>` dio 200 al momento, con la canción, y apareció en `/musica` y en el cielo (F5-C1 confirmado con datos reales); se editó el título y se vio al momento; al borrar canción y obra, la página da 404 y no queda rastro. **Literatura:** un escrito creado aparece con sus versos en su página, en `/libros` y en el cielo; al borrarlo se van `works` y `writings`. **Proceso:** una entrada del diario aparece en `/proceso` y en su página; borrada, da 404. Firestore quedó sin documentos de prueba. Sin sesión no se puede escribir (403 por REST). Admin a 390 px sin desborde; las filas de Obras ahora bajan la etiqueta y el enlace de línea en celular. No se ejercitaron por la interfaz Hilos, Fotos y tienda ni Sobre mí (revisados por código y reviewer). Quedan en Firestore restos de pruebas anteriores del artista: el libro `2` ("prueba libro", oculto), la canción `prueba` sin obra y un hilo extra. **Fase 5 terminada**; falta el push. ✅ |
 | 2026-11-27 | F6 | Decisión del artista: el sitio nuevo se despliega en Vercel en lugar de Firebase App Hosting. Firebase se queda como backend (Auth y Firestore) y Cloudinary para archivos; el código no cambia. |
+| 2026-11-27 | F6-01 | Worker: `metadataBase` desde `NEXT_PUBLIC_SITE_URL` → `VERCEL_PROJECT_PRODUCTION_URL` → localhost; `pageMetadata()` con canonical, Open Graph (`es_MX`) y Twitter `summary_large_image` en todas las páginas públicas, con la portada o foto de cada obra y, si no hay, `/og` (PNG 1200×630 con SUPERN✦BA en Cinzel Decorative, estático); `sitemap.xml` (15 URLs, solo lo publicado, sin ocultas, nebulosas, puzzles ni admin), `robots.txt`, `manifest`, íconos desde la estrella y JSON-LD (`Person`, `MusicRecording`/`MusicAlbum`, `Book`). Probado en producción (3180, ya detenido). El orquestador revisó la imagen y el HTML, agregó la licencia OFL de Cinzel Decorative y quitó "de la era" del resumen local de Rulos (el sitio no nombra eras); en Firestore sigue el texto viejo hasta que el artista lo cambie. Pendiente en F6-04: probar las portadas `.webp` con un validador de Open Graph real. ✅ |
