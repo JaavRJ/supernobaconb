@@ -844,7 +844,11 @@ Cuando lleguen portadas, fotos y la estética de cada era (se adelanta si llegan
 Obras, eras, hilos, señales y posiciones en el cielo · canciones y audios · videos y productos · newsletter con intereses · migrar los datos locales a Firestore.
 
 ### Fase 6 — Publicación
-Vistas previas al compartir y ajustes para Google · rendimiento y accesibilidad · reglas de Firestore y Storage · despliegue en Firebase App Hosting.
+Vistas previas al compartir y ajustes para Google · rendimiento y accesibilidad · reglas de Firestore · despliegue en **Vercel** (decidido con el artista el 2026-11-27).
+- Proyecto de Vercel con raíz `web/`; variables de entorno de Firebase (`NEXT_PUBLIC_FIREBASE_*`) y Cloudinary (`CLOUDINARY_API_SECRET` solo del servidor).
+- Firebase Auth: agregar el dominio de Vercel y el dominio propio a los dominios autorizados (si no, falla el inicio de sesión con Google del admin y del lector).
+- Probar en el despliegue: PDF del libro (fuentes por `outputFileTracingIncludes`), refresco del admin (`updateTag`), páginas de obras nuevas.
+- Revisar con el artista si basta el plan Hobby (uso no comercial) o hace falta Pro; el cambio de dominio (DNS desde Firebase Hosting) se hace al publicar.
 
 ---
 
@@ -955,3 +959,4 @@ Vistas previas al compartir y ajustes para Google · rendimiento y accesibilidad
 | 2026-11-27 | F5 | Con el OK del artista: regla `books/{bookId}/**` publicada con la CLI (probado por REST sin sesión: leer da 404 por documento inexistente, escribir 403). La clave de Cloudinary ya es Master: una subida firmada de prueba (`prueba-admin/prueba-clave`) funcionó y se borró. |
 | 2026-11-27 | — | Next 16.4.3 → 16.4.6 (`eslint-config-next` igual), la versión segura que indica `next upgrade --agent=security`. Tipos, lint y build sin errores; en producción (3170, ya detenido) las rutas dan 200, 308 o 404 según corresponde. `npm audit` sigue marcando `@grpc/grpc-js` dentro de `firebase` (ni la última versión de Firestore lo actualiza); no se fuerza porque el sitio no usa gRPC: el servidor lee por REST y el navegador usa WebChannel. Sitio viejo: `GENERATE_SOURCEMAP=false` pasa del script de build (solo Windows) a `.env.production`. |
 | 2026-11-27 | F5-12 | Verificación del orquestador con la cuenta de admin del artista en el navegador. La importación ya estaba hecha (todo lo local en Firestore). **Música:** se creó una obra con su canción; su página `/musica/<id>` dio 200 al momento, con la canción, y apareció en `/musica` y en el cielo (F5-C1 confirmado con datos reales); se editó el título y se vio al momento; al borrar canción y obra, la página da 404 y no queda rastro. **Literatura:** un escrito creado aparece con sus versos en su página, en `/libros` y en el cielo; al borrarlo se van `works` y `writings`. **Proceso:** una entrada del diario aparece en `/proceso` y en su página; borrada, da 404. Firestore quedó sin documentos de prueba. Sin sesión no se puede escribir (403 por REST). Admin a 390 px sin desborde; las filas de Obras ahora bajan la etiqueta y el enlace de línea en celular. No se ejercitaron por la interfaz Hilos, Fotos y tienda ni Sobre mí (revisados por código y reviewer). Quedan en Firestore restos de pruebas anteriores del artista: el libro `2` ("prueba libro", oculto), la canción `prueba` sin obra y un hilo extra. **Fase 5 terminada**; falta el push. ✅ |
+| 2026-11-27 | F6 | Decisión del artista: el sitio nuevo se despliega en Vercel en lugar de Firebase App Hosting. Firebase se queda como backend (Auth y Firestore) y Cloudinary para archivos; el código no cambia. |

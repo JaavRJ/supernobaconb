@@ -9,7 +9,7 @@
 | Tema | Decisión |
 |---|---|
 | Tecnología | **Next.js** (App Router) + TypeScript. Reemplaza a Create React App, que ya está abandonado |
-| Backend | Se queda en **Firebase**: Auth (Google), Firestore, Storage, y **App Hosting** para Next.js |
+| Backend | Se queda en **Firebase**: Auth (Google) y Firestore. Archivos en **Cloudinary**. El sitio Next.js se despliega en **Vercel** (decidido 2026-11-27, en vez de App Hosting, que pide el plan Blaze) |
 | Estética | **Una estética por era**, sobre una base neutra en forma de **cielo con constelaciones** |
 | Música | **Ambos**: reproductor propio (adelantos y exclusivas) + embeds y links a plataformas |
 | Secciones | Música, Libro, Sobre mí, Videos / galería, Tienda / merch, Newsletter / comunidad |
@@ -222,7 +222,7 @@ Se hace cuando lleguen las portadas, fotos y la estética de cada era; si llegan
 - [ ] Vistas previas para links compartidos y ajustes para Google (metadatos, sitemap)
 - [ ] Revisión de rendimiento y accesibilidad
 - [ ] Actualizar reglas de Firestore y Storage
-- [ ] Despliegue en Firebase App Hosting y cambio del sitio actual
+- [ ] Despliegue en Vercel (raíz `web/`) y cambio del sitio actual
 
 ---
 
