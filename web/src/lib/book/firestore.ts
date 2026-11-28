@@ -1,4 +1,5 @@
 import type { AuthorNote } from "@/types/book";
+import { isLegacyBook, notesCollection, partTextDocPath } from "./paths";
 
 // Valores de Firestore REST: { stringValue } / { integerValue } ...
 type FsValue = { stringValue?: string; integerValue?: string };
@@ -32,20 +33,42 @@ async function listDocuments(path: string): Promise<FsDocument[] | null> {
   }
 }
 
+/** Un documento sin sesión; `null` si no existe, falta la configuración o falla la red */
+async function getDocument(path: string): Promise<FsDocument | null> {
+  const base = baseUrl();
+  if (!base) return null;
+  try {
+    const res = await fetch(`${base}/${path}`, { signal: AbortSignal.timeout(8000) });
+    return res.ok ? ((await res.json()) as FsDocument) : null;
+  } catch {
+    return null;
+  }
+}
+
 const str = (v?: FsValue) => v?.stringValue ?? "";
 const int = (v?: FsValue) => Number(v?.integerValue ?? v?.stringValue ?? NaN);
 
-/** HTML crudo de la parte (`parts/{n}/chapters`, un doc por parte); `null` si no se pudo leer */
-export async function fetchPartHtml(partNumber: number): Promise<string | null> {
-  const docs = await listDocuments(`parts/${partNumber}/chapters`);
-  if (!docs) return null;
-  const html = docs.map((d) => str(d.fields?.content)).join("\n");
+/**
+ * HTML crudo de la parte; `null` si no se pudo leer. BDUEM: `parts/{n}/chapters` (los documentos se unen);
+ * otro libro: el documento `books/{slug}/parts/{n}`.
+ */
+export async function fetchPartHtml(bookId: string, partNumber: number): Promise<string | null> {
+  let html: string;
+  if (isLegacyBook(bookId)) {
+    const docs = await listDocuments(`parts/${partNumber}/chapters`);
+    if (!docs) return null;
+    html = docs.map((d) => str(d.fields?.content)).join("\n");
+  } else {
+    const doc = await getDocument(partTextDocPath(bookId, partNumber));
+    if (!doc) return null;
+    html = str(doc.fields?.content);
+  }
   return html.trim() ? html : null;
 }
 
-/** Todas las notas del autor; `null` si no se pudo leer */
-export async function fetchAuthorNotes(): Promise<AuthorNote[] | null> {
-  const docs = await listDocuments("authorNotes");
+/** Todas las notas del autor del libro; `null` si no se pudo leer */
+export async function fetchAuthorNotes(bookId: string): Promise<AuthorNote[] | null> {
+  const docs = await listDocuments(notesCollection(bookId));
   if (!docs) return null;
   const notes: AuthorNote[] = [];
   for (const d of docs) {

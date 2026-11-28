@@ -295,7 +295,7 @@ function numberPages(doc: PDFDocument, fonts: Fonts) {
 const fontFile = (name: string) => readFile(path.join(FONTS_DIR, name));
 
 /** Arma el PDF de una parte (A5, fondo blanco y texto negro) */
-export async function createPartPdf(part: BookPart): Promise<Uint8Array> {
+export async function createPartPdf(part: BookPart, book: string): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
 
@@ -315,7 +315,6 @@ export async function createPartPdf(part: BookPart): Promise<Uint8Array> {
     uncial: await embed(uncial),
   };
 
-  const book = "Brillo de una Estrella Muerta";
   // Fechas fijas (la de publicación) para que el mismo texto dé siempre los mismos bytes
   const date = new Date(`${part.releaseDate}T12:00:00Z`);
   doc.setTitle(`${book} — Parte ${part.number}: ${part.title}`);
@@ -338,13 +337,13 @@ export async function createPartPdf(part: BookPart): Promise<Uint8Array> {
  * Bytes del PDF de una parte, en caché: solo cambian cuando cambia el texto de Firestore.
  * Igual que `getBookPart`, un fallo se guarda segundos para no fijarlo por horas. `null` si no se pudo leer la parte.
  */
-export async function getPartPdf(partNumber: number): Promise<Uint8Array | null> {
+export async function getPartPdf(bookId: string, bookTitle: string, partNumber: number): Promise<Uint8Array | null> {
   "use cache";
-  const part = await getBookPart(partNumber);
+  const part = await getBookPart(bookId, partNumber);
   if (!part) {
     cacheLife("seconds");
     return null;
   }
   cacheLife("hours");
-  return createPartPdf(part);
+  return createPartPdf(part, bookTitle);
 }

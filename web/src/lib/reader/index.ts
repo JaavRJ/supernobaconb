@@ -1,6 +1,8 @@
 export {
   ReaderDataProvider,
+  type ReaderBook,
   useAuth,
+  useBook,
   useBookmarks,
   useHighlights,
   usePreferences,

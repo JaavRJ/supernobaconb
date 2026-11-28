@@ -22,6 +22,6 @@ export async function copyToClipboard(text: string): Promise<boolean> {
 }
 
 /** Cita lista para compartir o copiar con su procedencia */
-export function quoteWithSource(text: string, partNumber: number): string {
-  return `“${text}”\n— Supernoba, BDUEM, Parte ${partNumber}`;
+export function quoteWithSource(text: string, partNumber: number, book: string): string {
+  return `“${text}”\n— Supernoba, ${book}, Parte ${partNumber}`;
 }

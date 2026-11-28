@@ -3,6 +3,8 @@
  * - `reactions/{parte}_{capítulo}` con los contadores heart, sad, mind_blown y star.
  * - `userReactions/{userId}_{parte}_{capítulo}` con `{ reaction }`.
  *
+ * Los libros que no son BDUEM llevan su slug al inicio de la clave (`reactionKey`), así no chocan con las de BDUEM.
+ *
  * El capítulo es el índice dentro de la parte, empezando en 0. El `KindleReader` viejo
  * usaba `currentChapterIndex` (posición en el arreglo de capítulos de la parte, desde 0;
  * el desplazamiento global solo servía para mostrar el número), y el lector nuevo usa
@@ -10,6 +12,8 @@
  *
  * Firebase se importa dinámicamente y solo en el navegador.
  */
+
+import { reactionKey } from "@/lib/book/paths";
 
 export type ReactionType = "heart" | "sad" | "mind_blown" | "star";
 
@@ -59,6 +63,7 @@ function toCounts(data: Record<string, unknown> | undefined): ReactionCounts {
  */
 export function subscribeToChapterReactions(
   userId: string,
+  bookId: string,
   part: number,
   chapter: number,
   onData: (counts: ReactionCounts, mine: ReactionType | null) => void,
@@ -81,7 +86,7 @@ export function subscribeToChapterReactions(
       };
       stops = [
         fs.onSnapshot(
-          fs.doc(db, "reactions", `${part}_${chapter}`),
+          fs.doc(db, "reactions", reactionKey(bookId, part, chapter)),
           (snap) => {
             counts = toCounts(snap.data());
             emit();
@@ -89,7 +94,7 @@ export function subscribeToChapterReactions(
           fail,
         ),
         fs.onSnapshot(
-          fs.doc(db, "userReactions", `${userId}_${part}_${chapter}`),
+          fs.doc(db, "userReactions", `${userId}_${reactionKey(bookId, part, chapter)}`),
           (snap) => {
             const value = snap.data()?.reaction;
             mine = REACTION_TYPES.includes(value) ? (value as ReactionType) : null;
@@ -115,13 +120,14 @@ export function subscribeToChapterReactions(
  */
 export async function setChapterReaction(
   userId: string,
+  bookId: string,
   part: number,
   chapter: number,
   reaction: ReactionType,
 ): Promise<void> {
   const { fs, db } = await firestore();
-  const countsRef = fs.doc(db, "reactions", `${part}_${chapter}`);
-  const mineRef = fs.doc(db, "userReactions", `${userId}_${part}_${chapter}`);
+  const countsRef = fs.doc(db, "reactions", reactionKey(bookId, part, chapter));
+  const mineRef = fs.doc(db, "userReactions", `${userId}_${reactionKey(bookId, part, chapter)}`);
 
   await fs.runTransaction(db, async (tx) => {
     const previous = (await tx.get(mineRef)).data()?.reaction as ReactionType | undefined;

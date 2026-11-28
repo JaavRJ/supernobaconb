@@ -1,7 +1,9 @@
-/** Las cuatro partes del libro (BDUEM) */
-export const PART_NUMBERS = [1, 2, 3, 4] as const;
+import type { BookPartMeta } from "./data";
 
-export const PART_OPTIONS = PART_NUMBERS.map((n) => ({ value: String(n), label: `Parte ${n}` }));
+/** Opciones de un selector con las partes del libro */
+export function partOptions(parts: BookPartMeta[]): { value: string; label: string }[] {
+  return parts.map((p) => ({ value: String(p.number), label: `Parte ${p.number}${p.title ? ` · ${p.title}` : ""}` }));
+}
 
 /** Nombre de respaldo para el capítulo único de una parte sin títulos en negritas */
 export function partTitle(partNumber: number): string {

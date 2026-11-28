@@ -1,50 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@/components/admin/Button";
+import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { Field } from "@/components/admin/Field";
 import { useToast } from "@/components/admin/Toast";
 import { refreshSite } from "@/lib/admin/refresh";
-import { readWorkParts, writeWorkParts, type BookPartMeta } from "./data";
+import { writeWorkParts, type BookPartMeta } from "./data";
 import styles from "./Libro.module.css";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Títulos, subtítulos y fechas de publicación de las partes (campo `parts` de `works/bduem`). */
-export function PartsTab() {
+interface PartsTabProps {
+  bookId: string;
+  /** Partes guardadas del libro */
+  parts: BookPartMeta[];
+  /** Se llama con la lista ya guardada, para que las demás pestañas la vean */
+  onSaved: (parts: BookPartMeta[]) => void;
+}
+
+/** Títulos, subtítulos y fechas de publicación de las partes (campo `parts` de la obra del libro). */
+export function PartsTab({ bookId, parts: saved, onSaved }: PartsTabProps) {
   const toast = useToast();
-  const [parts, setParts] = useState<BookPartMeta[] | null>(null);
-  const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading");
+  const [parts, setParts] = useState<BookPartMeta[]>(saved);
   const [saving, setSaving] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    readWorkParts()
-      .then((loaded) => {
-        if (cancelled) return;
-        if (loaded === null || loaded.length === 0) setState("missing");
-        else {
-          setParts(loaded);
-          setState("ready");
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setState("error");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  if (state === "loading") return <p className={styles.note}>Cargando…</p>;
-  if (state === "error") return <p className={styles.alert}>No se pudieron leer las partes. Revisa tu conexión y tus permisos.</p>;
-  if (state === "missing" || !parts) {
-    return <p className={styles.alert}>Primero importa el contenido (Importar): todavía no existe la obra del libro en Firestore.</p>;
-  }
-
   const update = (index: number, patch: Partial<BookPartMeta>) =>
     setParts(parts.map((p, i) => (i === index ? { ...p, ...patch } : p)));
+
+  const addPart = () => setParts([...parts, { number: parts.length + 1, title: "", releaseDate: "" }]);
+
+  /** Solo la última: el lector numera las partes de corrido (1, 2, 3…) */
+  const removeLast = () => setParts(parts.slice(0, -1));
 
   const invalid = parts.some((p) => !p.title.trim() || !DATE.test(p.releaseDate));
 
@@ -54,21 +42,21 @@ export function PartsTab() {
       toast.error("Cada parte necesita título y fecha.");
       return;
     }
+    const next = parts.map((p) => ({
+      number: p.number,
+      title: p.title.trim(),
+      subtitle: p.subtitle?.trim() || undefined,
+      releaseDate: p.releaseDate,
+    }));
     setSaving(true);
     try {
-      await writeWorkParts(
-        parts.map((p) => ({
-          number: p.number,
-          title: p.title.trim(),
-          subtitle: p.subtitle?.trim() || undefined,
-          releaseDate: p.releaseDate,
-        })),
-      );
+      await writeWorkParts(bookId, next);
     } catch {
       toast.error("No se pudo guardar. Revisa tu conexión y tus permisos.");
       setSaving(false);
       return;
     }
+    onSaved(next);
     const refreshed = await refreshSite(["book", "content"]);
     if (refreshed.ok) toast.success("Partes guardadas");
     else toast.error(`Guardado, pero el sitio no se actualizó: ${refreshed.error}`);
@@ -80,6 +68,7 @@ export function PartsTab() {
       <p className={styles.note}>
         Una parte se abre en el sitio al llegar su fecha (día de México). Puede tardar hasta una hora en abrirse si nadie la ha visitado.
       </p>
+      {parts.length === 0 ? <p className={styles.note}>Este libro todavía no tiene partes. Agrega la primera.</p> : null}
       <ul className={styles.cards}>
         {parts.map((part, index) => (
           <li key={part.number} className={styles.card}>
@@ -103,10 +92,18 @@ export function PartsTab() {
           </li>
         ))}
       </ul>
-      <div>
+      <div className={styles.row}>
         <Button onClick={save} disabled={saving}>
           {saving ? "Guardando…" : "Guardar partes"}
         </Button>
+        <Button variant="quiet" onClick={addPart} disabled={saving}>
+          Agregar parte
+        </Button>
+        {parts.length > 0 ? (
+          <ConfirmButton small question="¿Quitar la última parte? (su texto no se borra)" onConfirm={removeLast} disabled={saving}>
+            Quitar la última
+          </ConfirmButton>
+        ) : null}
       </div>
     </div>
   );

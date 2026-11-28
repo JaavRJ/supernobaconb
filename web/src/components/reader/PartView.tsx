@@ -4,7 +4,7 @@ import { StarWord } from "@/components/brand/StarWord";
 import { EraPanel } from "@/components/era/EraPanel";
 import { VerticalLabel } from "@/components/era/VerticalLabel";
 import { scheduledCacheLife } from "@/lib/schedule";
-import { getBookPart, getBookParts, getPartMeta, isPartPublished, partSlug } from "@/lib/book";
+import { bookHref, getBookPart, getBookParts, getPartMeta, isPartPublished, partHref } from "@/lib/book";
 import type { Work } from "@/types/content";
 import { ChapterReactions } from "./ChapterReactions";
 import { NewsletterNotice } from "./NewsletterNotice";
@@ -19,10 +19,10 @@ const TEXT_ID = "texto-de-la-parte";
 type Meta = NonNullable<Work["parts"]>[number];
 
 /** La hora actual se lee dentro de un caché que vence en la siguiente publicación: así la página no se vuelve dinámica */
-async function isPublishedNow(partNumber: number): Promise<boolean> {
+async function isPublishedNow(bookId: string, partNumber: number): Promise<boolean> {
   "use cache";
   await scheduledCacheLife();
-  const meta = await getPartMeta(partNumber);
+  const meta = await getPartMeta(bookId, partNumber);
   return meta ? isPartPublished(meta, new Date()) : false;
 }
 
@@ -87,17 +87,17 @@ function Ornament() {
   );
 }
 
-export async function PartView({ partNumber }: { partNumber: number }) {
-  const meta = await getPartMeta(partNumber);
+export async function PartView({ bookId, partNumber }: { bookId: string; partNumber: number }) {
+  const meta = await getPartMeta(bookId, partNumber);
   if (!meta) return null;
 
-  if (!(await isPublishedNow(partNumber))) {
+  if (!(await isPublishedNow(bookId, partNumber))) {
     return (
       <Stage>
         <PartHeading meta={meta}>
           <p className={styles.release}>Se publica el {formatReleaseDate(meta.releaseDate)}</p>
           <PartCountdown releaseDate={meta.releaseDate} />
-          <Link href="/libros/bduem" className={styles.btnGhost}>
+          <Link href={bookHref(bookId)} className={styles.btnGhost}>
             Volver al libro
           </Link>
         </PartHeading>
@@ -105,14 +105,14 @@ export async function PartView({ partNumber }: { partNumber: number }) {
     );
   }
 
-  const part = await getBookPart(partNumber);
+  const part = await getBookPart(bookId, partNumber);
   if (!part) {
     return (
       <Stage>
         <PartHeading meta={meta}>
           <EraPanel>
             <p>El texto no está disponible en este momento.</p>
-            <Link href="/libros/bduem" className={styles.btnGhost}>
+            <Link href={bookHref(bookId)} className={styles.btnGhost}>
               Volver al libro
             </Link>
           </EraPanel>
@@ -122,8 +122,8 @@ export async function PartView({ partNumber }: { partNumber: number }) {
   }
 
   const [prev, next] = await Promise.all([
-    partNumber > 1 ? getPartMeta(partNumber - 1) : undefined,
-    partNumber < (await getBookParts()).length ? getPartMeta(partNumber + 1) : undefined,
+    partNumber > 1 ? getPartMeta(bookId, partNumber - 1) : undefined,
+    partNumber < (await getBookParts(bookId)).length ? getPartMeta(bookId, partNumber + 1) : undefined,
   ]);
 
   return (
@@ -149,7 +149,7 @@ export async function PartView({ partNumber }: { partNumber: number }) {
             </nav>
           </PartHeading>
         }
-        prelude={<PartPrelude partNumber={part.number} startHref="#capitulo-1" showTitle={false} />}
+        prelude={<PartPrelude bookId={bookId} partNumber={part.number} startHref="#capitulo-1" showTitle={false} />}
         text={
           <article id={TEXT_ID} className={styles.text} aria-label={`Texto de la Parte ${part.number}`}>
             {part.chapters.map((c) => {
@@ -178,16 +178,16 @@ export async function PartView({ partNumber }: { partNumber: number }) {
             <p className={styles.endTitle}>Fin de la Parte {part.number}</p>
             <div className={styles.endLinks}>
               {prev && (
-                <Link href={`/libros/bduem/leer/${partSlug(prev.number)}`} className={styles.btnGhost}>
+                <Link href={partHref(bookId, prev.number)} className={styles.btnGhost}>
                   ← Parte {prev.number}
                 </Link>
               )}
               {next ? (
-                <Link href={`/libros/bduem/leer/${partSlug(next.number)}`} className={styles.btn}>
+                <Link href={partHref(bookId, next.number)} className={styles.btn}>
                   Parte {next.number} →
                 </Link>
               ) : (
-                <Link href="/libros/bduem" className={styles.btn}>
+                <Link href={bookHref(bookId)} className={styles.btn}>
                   Volver al libro
                 </Link>
               )}

@@ -22,6 +22,7 @@ import {
   saveItem,
   savePreferences,
 } from "./service";
+import { BDUEM_ID, partKey } from "@/lib/book/paths";
 import type {
   Bookmark,
   Highlight,
@@ -38,7 +39,17 @@ import type {
  * Carga todo (cantidades pequeñas) cuando se resuelve la sesión y cada hook
  * filtra por parte. Las escrituras actualizan la pantalla al instante y luego
  * persisten (Firestore con sesión, localStorage sin ella).
+ *
+ * Es de un libro (`book`): lo que se guarda lleva su `bookId` salvo en BDUEM, que conserva el formato del
+ * sitio viejo (sin `bookId`), y cada hook ve solo lo de su libro. Así dos libros nunca comparten resaltados,
+ * marcadores, citas ni avance, aunque tengan una "Parte 1" cada uno.
  */
+
+/** El libro que se lee: su slug y su título (para las tarjetas y el enlace de regreso) */
+export interface ReaderBook {
+  id: string;
+  title: string;
+}
 
 interface AuthValue {
   user: ReaderUser | null;
@@ -55,7 +66,8 @@ interface DataState {
   highlights: Highlight[];
   quotes: Quote[];
   bookmarks: Bookmark[];
-  progress: Record<number, ReadingProgress>;
+  /** Por `partKey(libro, parte)` */
+  progress: Record<string, ReadingProgress>;
   preferences: ReaderPreferences;
   /** true cuando los datos ya se cargaron para la sesión actual. */
   ready: boolean;
@@ -64,6 +76,7 @@ interface DataState {
 }
 
 interface ReaderContextValue {
+  book: ReaderBook;
   auth: AuthValue;
   data: DataState;
   uid: string | null;
@@ -107,7 +120,10 @@ function upsertById<T extends { id: string }>(items: T[], item: T): T[] {
   return next;
 }
 
-export function ReaderDataProvider({ children }: { children: ReactNode }) {
+/** Los datos de BDUEM no llevan `bookId`: sin él, el elemento es de BDUEM */
+const bookOf = (item: { bookId?: string }) => item.bookId ?? BDUEM_ID;
+
+export function ReaderDataProvider({ book, children }: { book: ReaderBook; children: ReactNode }) {
   const configured = hasFirebaseConfig();
   const [user, setUser] = useState<ReaderUser | null>(null);
   const [authLoading, setAuthLoading] = useState(configured);
@@ -182,7 +198,7 @@ export function ReaderDataProvider({ children }: { children: ReactNode }) {
           highlights,
           quotes,
           bookmarks,
-          progress: Object.fromEntries(progressList.map((p) => [p.partNumber, p])),
+          progress: Object.fromEntries(progressList.map((p) => [partKey(bookOf(p), p.partNumber), p])),
           preferences,
           ready: true,
           error: null,
@@ -282,7 +298,7 @@ export function ReaderDataProvider({ children }: { children: ReactNode }) {
   const setProgress = useCallback((progress: ReadingProgress) => {
     setData((d) => ({
       ...d,
-      progress: { ...d.progress, [progress.partNumber]: progress },
+      progress: { ...d.progress, [partKey(bookOf(progress), progress.partNumber)]: progress },
     }));
     writer.current?.schedule(uidRef.current, progress);
   }, []);
@@ -300,8 +316,8 @@ export function ReaderDataProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<ReaderContextValue>(
-    () => ({ auth, data, uid, upsert, remove, setProgress, updatePreferences }),
-    [auth, data, uid, upsert, remove, setProgress, updatePreferences],
+    () => ({ book, auth, data, uid, upsert, remove, setProgress, updatePreferences }),
+    [book, auth, data, uid, upsert, remove, setProgress, updatePreferences],
   );
 
   return <ReaderContext.Provider value={value}>{children}</ReaderContext.Provider>;
@@ -331,46 +347,65 @@ function newItemId(): string {
     : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+/** Marca de libro para lo que se guarda: BDUEM no la lleva (así lo escribió siempre el sitio viejo) */
+const bookStamp = (bookId: string) => (bookId === BDUEM_ID ? {} : { bookId });
+
+/** El libro que se está leyendo */
+export function useBook(): ReaderBook {
+  return useReaderContext().book;
+}
+
+/** Los elementos del libro actual, y de una parte si se indica */
+function inBook<T extends { bookId?: string; partNumber: number }>(items: T[], bookId: string, part?: number): T[] {
+  return items.filter((i) => bookOf(i) === bookId && (part === undefined || i.partNumber === part));
+}
+
 export function useHighlights(part?: number) {
-  const { data, upsert, remove } = useReaderContext();
-  const items = useMemo(
-    () => (part === undefined ? data.highlights : data.highlights.filter((h) => h.partNumber === part)),
-    [data.highlights, part],
-  );
+  const { book, data, upsert, remove } = useReaderContext();
+  const items = useMemo(() => inBook(data.highlights, book.id, part), [data.highlights, book.id, part]);
   const save = useCallback(
     (h: Omit<Highlight, "id" | "createdAt"> & Partial<Pick<Highlight, "id" | "createdAt">>) =>
-      upsert("highlights", { ...h, id: h.id ?? newItemId(), createdAt: h.createdAt ?? new Date().toISOString() }),
-    [upsert],
+      upsert("highlights", {
+        ...h,
+        ...bookStamp(book.id),
+        id: h.id ?? newItemId(),
+        createdAt: h.createdAt ?? new Date().toISOString(),
+      }),
+    [upsert, book.id],
   );
   const del = useCallback((id: string) => remove("highlights", id), [remove]);
   return { highlights: items, ready: data.ready, error: data.error, save, remove: del };
 }
 
 export function useQuotes(part?: number) {
-  const { data, upsert, remove } = useReaderContext();
-  const items = useMemo(
-    () => (part === undefined ? data.quotes : data.quotes.filter((q) => q.partNumber === part)),
-    [data.quotes, part],
-  );
+  const { book, data, upsert, remove } = useReaderContext();
+  const items = useMemo(() => inBook(data.quotes, book.id, part), [data.quotes, book.id, part]);
   const save = useCallback(
     (q: Omit<Quote, "id" | "createdAt"> & Partial<Pick<Quote, "id" | "createdAt">>) =>
-      upsert("quotes", { ...q, id: q.id ?? newItemId(), createdAt: q.createdAt ?? new Date().toISOString() }),
-    [upsert],
+      upsert("quotes", {
+        ...q,
+        ...bookStamp(book.id),
+        id: q.id ?? newItemId(),
+        createdAt: q.createdAt ?? new Date().toISOString(),
+      }),
+    [upsert, book.id],
   );
   const del = useCallback((id: string) => remove("quotes", id), [remove]);
   return { quotes: items, ready: data.ready, error: data.error, save, remove: del };
 }
 
 export function useBookmarks(part?: number) {
-  const { data, upsert, remove } = useReaderContext();
-  const items = useMemo(
-    () => (part === undefined ? data.bookmarks : data.bookmarks.filter((b) => b.partNumber === part)),
-    [data.bookmarks, part],
-  );
+  const { book, data, upsert, remove } = useReaderContext();
+  const items = useMemo(() => inBook(data.bookmarks, book.id, part), [data.bookmarks, book.id, part]);
   const save = useCallback(
     (b: Omit<Bookmark, "id" | "createdAt"> & Partial<Pick<Bookmark, "id" | "createdAt">>) =>
-      upsert("bookmarks", { ...b, id: b.id ?? newItemId(), createdAt: b.createdAt ?? new Date().toISOString() }),
-    [upsert],
+      upsert("bookmarks", {
+        ...b,
+        ...bookStamp(book.id),
+        id: b.id ?? newItemId(),
+        createdAt: b.createdAt ?? new Date().toISOString(),
+      }),
+    [upsert, book.id],
   );
   const del = useCallback((id: string) => remove("bookmarks", id), [remove]);
   return { bookmarks: items, ready: data.ready, error: data.error, save, remove: del };
@@ -378,11 +413,12 @@ export function useBookmarks(part?: number) {
 
 /** Progreso de una parte; `update` escribe con espera (2 s), no en cada scroll. */
 export function useReadingProgress(part: number) {
-  const { data, setProgress } = useReaderContext();
-  const progress = data.progress[part] ?? null;
+  const { book, data, setProgress } = useReaderContext();
+  const progress = data.progress[partKey(book.id, part)] ?? null;
   const update = useCallback(
     (position: { chapterIndex: number; progress: number; completed?: boolean }) =>
       setProgress({
+        ...bookStamp(book.id),
         partNumber: part,
         scrollPosition: 0,
         lastRead: new Date().toISOString(),
@@ -390,7 +426,7 @@ export function useReadingProgress(part: number) {
         chapterIndex: position.chapterIndex,
         progress: Math.min(1, Math.max(0, position.progress)),
       }),
-    [part, setProgress],
+    [book.id, part, setProgress],
   );
   return { progress, ready: data.ready, update };
 }

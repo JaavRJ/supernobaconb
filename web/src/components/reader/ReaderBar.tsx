@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { bookHref, bookLabel } from "@/lib/book/paths";
+import { useBook } from "@/lib/reader";
 import styles from "./Reader.module.css";
 
 interface ReaderBarProps {
@@ -15,13 +19,14 @@ interface ReaderBarProps {
 
 /** Barra fija y mínima: volver al libro, nombre de la parte, progreso y tiempo restante */
 export function ReaderBar({ partNumber, partTitle, totalMinutes, progress, children }: ReaderBarProps) {
+  const book = useBook();
   const remaining = Math.ceil(totalMinutes * (1 - progress));
 
   return (
     <div className={styles.bar}>
       <div className={styles.barInner}>
-        <Link href="/libros/bduem" className={styles.barBack}>
-          <span aria-hidden="true">←</span> BDUEM
+        <Link href={bookHref(book.id)} className={styles.barBack}>
+          <span aria-hidden="true">←</span> {bookLabel(book.id, book.title)}
         </Link>
         <p className={styles.barTitle}>
           Parte {partNumber} · {partTitle}

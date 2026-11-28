@@ -9,6 +9,8 @@ export interface Highlight {
   id: string;
   text: string;
   color: HighlightColor;
+  /** Libro al que pertenece; ausente = BDUEM (así lo guardó siempre el sitio viejo). */
+  bookId?: string;
   partNumber: number;
   chapterIndex: number;
   pageNumber: number;
@@ -22,6 +24,8 @@ export interface Highlight {
 
 export interface Quote {
   id: string;
+  /** Libro al que pertenece; ausente = BDUEM (así lo guardó siempre el sitio viejo). */
+  bookId?: string;
   text: string;
   partNumber: number;
   partTitle: string;
@@ -37,6 +41,8 @@ export interface Quote {
 
 export interface Bookmark {
   id: string;
+  /** Libro al que pertenece; ausente = BDUEM (así lo guardó siempre el sitio viejo). */
+  bookId?: string;
   partNumber: number;
   chapterIndex: number;
   pageNumber: number;
@@ -47,6 +53,8 @@ export interface Bookmark {
 }
 
 export interface ReadingProgress {
+  /** Libro al que pertenece; ausente = BDUEM (así lo guardó siempre el sitio viejo). */
+  bookId?: string;
   partNumber: number;
   scrollPosition: number;
   lastRead: string;

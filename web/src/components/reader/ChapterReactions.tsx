@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { isFirebaseConfigured } from "@/lib/firebase";
+import { useBook } from "@/lib/reader";
 import {
   EMPTY_COUNTS,
   getReactionUserId,
@@ -64,6 +65,7 @@ type Status = "loading" | "ready" | "error";
 /** Fila de reacciones al final de un capítulo; los conteos se actualizan en vivo */
 export function ChapterReactions({ partNumber, chapterIndex }: { partNumber: number; chapterIndex: number }) {
   const hydrated = useHydrated();
+  const { id: bookId } = useBook();
   const [status, setStatus] = useState<Status>("loading");
   const [counts, setCounts] = useState<ReactionCounts>(EMPTY_COUNTS);
   const [mine, setMine] = useState<ReactionType | null>(null);
@@ -75,6 +77,7 @@ export function ChapterReactions({ partNumber, chapterIndex }: { partNumber: num
     const id = getReactionUserId();
     const stop = subscribeToChapterReactions(
       id,
+      bookId,
       partNumber,
       chapterIndex,
       (nextCounts, nextMine) => {
@@ -89,7 +92,7 @@ export function ChapterReactions({ partNumber, chapterIndex }: { partNumber: num
       },
     );
     return stop;
-  }, [hydrated, partNumber, chapterIndex]);
+  }, [hydrated, bookId, partNumber, chapterIndex]);
 
   if (!isFirebaseConfigured() || status === "error") return null;
 
@@ -97,7 +100,7 @@ export function ChapterReactions({ partNumber, chapterIndex }: { partNumber: num
     if (!userId || busy) return;
     setBusy(true);
     try {
-      await setChapterReaction(userId, partNumber, chapterIndex, type);
+      await setChapterReaction(userId, bookId, partNumber, chapterIndex, type);
     } catch {
       console.warn("Reacciones: no se pudo guardar tu reacción.");
     } finally {

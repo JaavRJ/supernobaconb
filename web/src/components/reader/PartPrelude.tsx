@@ -2,9 +2,11 @@ import { StarWord } from "@/components/brand/StarWord";
 import { HorizontalScroll } from "@/components/era/HorizontalScroll";
 import { Polaroid } from "@/components/era/Polaroid";
 import { getPartPrelude } from "@/content/bduemPrelude";
+import { isLegacyBook } from "@/lib/book/paths";
 import styles from "./PartPrelude.module.css";
 
 interface PartPreludeProps {
+  bookId: string;
   partNumber: number;
   /** Destino del enlace final, normalmente el primer capítulo */
   startHref: string;
@@ -12,9 +14,12 @@ interface PartPreludeProps {
   showTitle?: boolean;
 }
 
-/** Antesala de una parte: título, fragmentos y polaroids en recorrido horizontal, y el paso al texto */
-export function PartPrelude({ partNumber, startHref, showTitle = true }: PartPreludeProps) {
-  const prelude = getPartPrelude(partNumber);
+/**
+ * Antesala de una parte: título, fragmentos y polaroids en recorrido horizontal, y el paso al texto.
+ * Es específica de BDUEM: un libro sin antesala no muestra nada.
+ */
+export function PartPrelude({ bookId, partNumber, startHref, showTitle = true }: PartPreludeProps) {
+  const prelude = isLegacyBook(bookId) ? getPartPrelude(partNumber) : null;
   if (!prelude) return null;
   const texts = prelude.pieces.filter((p) => p.kind === "text").length;
   const photos = prelude.pieces.length - texts;
