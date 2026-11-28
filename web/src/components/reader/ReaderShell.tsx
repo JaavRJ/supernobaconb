@@ -88,6 +88,11 @@ export function ReaderShell({
     if (!preferences.hasSeenTutorial) void updatePreferences({ hasSeenTutorial: true });
   };
 
+  /** Panel abierto de la barra: solo uno a la vez */
+  const [panel, setPanel] = useState<"settings" | "library" | null>(null);
+  const togglePanel = (name: "settings" | "library") => setPanel((p) => (p === name ? null : name));
+  const closePanel = () => setPanel(null);
+
   const [overall, setOverall] = useState(0);
   const [page, setPage] = useState(0);
   const [pageCount, setPageCount] = useState(1);
@@ -484,6 +489,9 @@ export function ReaderShell({
           fontSize={fontSize}
           lineHeight={lineHeight}
           chapters={chapters}
+          open={panel === "settings"}
+          onToggle={() => togglePanel("settings")}
+          onClose={closePanel}
           onChapter={goChapter}
           onGuide={() => setReplayGuide(true)}
           onChange={(patch) => void updatePreferences(patch)}
@@ -495,6 +503,9 @@ export function ReaderShell({
             chapters={chapters}
             where={where}
             pageNumber={pages ? page + 1 : 1}
+            open={panel === "library"}
+            onToggle={() => togglePanel("library")}
+            onClose={closePanel}
             onGoBookmark={goBookmark}
             onGoQuote={goQuote}
           />
@@ -504,9 +515,9 @@ export function ReaderShell({
       {!pages && heading}
       {!pages && prelude}
 
-      {guideOpen && <ReaderTutorial onClose={closeGuide} />}
+      {guideOpen && !panel && <ReaderTutorial onClose={closeGuide} />}
 
-      {showNotice && !guideOpen && (
+      {showNotice && !guideOpen && !panel && (
         <div className={styles.resume} role="region" aria-label="Continuar lectura">
           <p>Tienes una lectura a medias en esta parte.</p>
           <div className={styles.resumeActions}>

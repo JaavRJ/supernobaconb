@@ -12,6 +12,7 @@ import {
 import { useHighlights, useQuotes } from "@/lib/reader";
 import { anchorFromRange, buildIndex, locate, rangeFromGlobal, type Anchor } from "./anchoring";
 import { copyToClipboard } from "./clipboard";
+import { IconCopy, IconHighlight, IconImage, IconQuote } from "./readerIcons";
 import { QuoteCardDialog, type QuoteCardTarget } from "./QuoteCardDialog";
 import type { ReadMode } from "./ReaderSettings";
 import styles from "./Reader.module.css";
@@ -237,12 +238,15 @@ export function ReaderAnnotations({
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     const left = clamp((rect.left + rect.right) / 2 - w / 2, 8, window.innerWidth - w - 8);
-    // Debajo de la selección: arriba suelen salir el menú del navegador (Edge, Chrome) y el del
-    // sistema en celular, que taparían este. Solo sube si abajo no cabe (por ejemplo, junto al reproductor)
+    // En escritorio va arriba de la selección, para no tapar la línea siguiente, y baja solo si arriba
+    // no cabe. En celular el menú del sistema sale arriba de la selección: ahí va debajo
     const player = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--player-height")) || 0;
     const floor = window.innerHeight - player - 8;
-    let top = rect.bottom + (narrow && menu.kind === "selection" ? 28 : 12);
-    if (top + h > floor && menu.kind === "selection") top = rect.top - h - 10;
+    const below = rect.bottom + (narrow && menu.kind === "selection" ? 28 : 14);
+    const above = rect.top - h - 14;
+    let top: number;
+    if (narrow && menu.kind === "selection") top = below + h > floor ? above : below;
+    else top = above >= bar + 6 ? above : below;
     top = clamp(top, bar + 6, floor - h);
     el.style.left = `${left}px`;
     el.style.top = `${top}px`;
@@ -505,20 +509,25 @@ export function ReaderAnnotations({
           ) : menu.kind === "selection" ? (
             <>
               <button type="button" className={styles.selBtn} onClick={() => void doHighlight()}>
+                <IconHighlight />
                 Resaltar
               </button>
               <button type="button" className={styles.selBtn} onClick={() => void doQuote()}>
+                <IconQuote />
                 Guardar cita
               </button>
               <button type="button" className={styles.selBtn} onClick={() => void doCopy()}>
+                <IconCopy />
                 Copiar
               </button>
               <button type="button" className={styles.selBtn} onClick={doShare}>
-                Compartir
+                <IconImage />
+                Imagen
               </button>
             </>
           ) : (
             <button type="button" className={styles.selBtn} onClick={() => void doRemove()}>
+              <IconHighlight />
               Quitar resaltado
             </button>
           )}

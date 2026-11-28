@@ -48,6 +48,7 @@ Los agentes están definidos en [`.claude/agents/worker.md`](../.claude/agents/w
 | Pase de diseño con materiales reales | ⬜ Pendiente | se adelanta si llegan antes los materiales |
 | 5 — Admin ampliado | ✅ Hecha | 9 / 12 + 4 correcciones (F5-C1 a F5-C4) |
 | 6 — Publicación | 🔨 En curso | 4 / 5 |
+| Ajustes del lector tras pruebas del artista | ✅ Hecha | 3 / 3 |
 
 ---
 
@@ -835,6 +836,48 @@ El artista probó el admin y encontró tres problemas. Se anotan aquí para hace
 - El avance que quedó a medias está en `web/materiales/pendiente-f5.zip` (14 archivos sin terminar ni revisar). Se retoma ya acomodado en el nuevo orden: diario en Proceso, escritos en Literatura, y "Fotos y tienda", "Sobre mí y redes" como apartados transversales.
 ---
 
+## Ajustes del lector tras pruebas del artista
+
+Detectado el 2026-11-28 probando el sitio (escritorio y celular). Diagnóstico del orquestador con el lector local y el texto real:
+
+- **Tarjeta de cita para Instagram:** falla siempre con "No se pudo preparar la imagen" en equipos sin Arial ni Times New Roman (Android, Linux). Causa: `renderQuoteCard` llama `document.fonts.load()` con la pila completa de `next/font` (`"Cormorant Garamond", "Cormorant Garamond Fallback"`); la cara de respaldo es `local("Times New Roman")`, queda en `error` y la promesa entera se rechaza ("A network error occurred"). Con las fuentes cargadas la imagen sale bien.
+- **Submenús del lector:** los íconos de la barra no muestran cuál panel está abierto ni qué hacen; se pueden abrir "Aa" y "Mis citas" a la vez; en "Mis citas" las acciones Copiar / Compartir / Borrar son texto suelto sin forma de botón, "Borrar" se ve igual que las demás y la etiqueta del capítulo se encima con el texto recortado de la cita; el menú de selección tapa la línea de abajo.
+- **Celular (390 px):** el título queda en "PARTE 1 · …", la barra está saturada, los paneles no tienen botón de cerrar y el tutorial se encima con los paneles.
+
+| ID | Tarea | Quién | Depende de | Estado |
+|---|---|---|---|---|
+| LC-01 | Tarjeta de cita: que siempre se genere y diálogo más claro | Worker | — | ✅ |
+| LC-02 | Barra y submenús del lector con heurísticas de usabilidad (escritorio y celular) | Worker | — | ✅ |
+| LC-03 | Verificación en el navegador a 1440 y 390 px | Orquestador | LC-01, LC-02 | ✅ |
+
+### LC-01 — Tarjeta de cita: que siempre se genere y diálogo más claro
+- **Archivos:** `web/src/lib/reader/quoteCard.ts`, `web/src/components/reader/QuoteCardDialog.tsx`, `web/src/components/reader/QuoteCardDialog.module.css`.
+- **Terminado cuando:**
+  - La imagen se genera aunque una cara de fuente falle: se carga cada familia por su **primer nombre** (sin el "Fallback"), cada carga con su propio `catch` y un tope de tiempo (~3 s); si no carga, se dibuja con la que haya.
+  - La tarjeta conserva su diseño actual (tres variantes) y el texto de la cita nunca queda tapado por el polvo de estrellas (zona del texto sin polvo o polvo más tenue ahí).
+  - El diálogo tiene título visible ("Compartir cita" o similar), estado de carga claro, y jerarquía de botones: la acción principal (Compartir en celular con Web Share de archivos; si no hay, Descargar) rellena en blanco; las secundarias con contorno; Cerrar como botón con ícono ✕ arriba a la derecha (44 px).
+  - En escritorio, además de Descargar, "Copiar imagen" con `ClipboardItem` cuando exista, con aviso "Imagen copiada".
+  - Si falla de verdad, mensaje con botón "Reintentar".
+  - Cabe sin scroll a 390×664 (iPhone con barras) y a 1440×900.
+
+### LC-02 — Barra y submenús del lector con heurísticas de usabilidad
+- **Archivos:** `web/src/components/reader/ReaderBar.tsx`, `ReaderTools.tsx`, `ReaderSettings.tsx`, `ReaderAnnotations.tsx`, `ReaderShell.tsx`, `ReaderTutorial.tsx`, `ReaderTutorial.module.css`, `Reader.module.css`.
+- **Terminado cuando:**
+  - **Visibilidad del estado:** el botón de un panel abierto se ve activo (fondo o contorno claro, no solo `aria-expanded`); el marcador puesto se distingue del vacío; hover y foco visibles en todos.
+  - **Un solo panel a la vez:** abrir "Aa" cierra "Mis citas" y al revés; Escape y clic fuera cierran y devuelven el foco al botón que lo abrió.
+  - **Reconocer antes que recordar:** en escritorio los íconos de la barra muestran una etiqueta corta (texto bajo/al lado o tooltip propio, no solo `title`).
+  - **Panel "Mis citas y marcadores":** encabezado con título y botón cerrar; cada cita en una tarjeta con el texto (máx. 3 líneas, sin encimarse con la etiqueta del capítulo) y acciones como botones con ícono + texto y área de 44 px: "Ir", "Copiar", "Imagen" (abre la tarjeta de LC-01) y "Borrar" diferenciado y con confirmación en línea o "Deshacer"; estado vacío que explica cómo guardar una cita.
+  - **Menú de selección:** no tapa el texto seleccionado (arriba de la selección y, si no cabe, abajo, con separación); botones con ícono + texto; el de la tarjeta dice "Imagen" o "Compartir imagen", no solo "Compartir".
+  - **Panel "Aa":** grupos con su etiqueta y el elegido claramente marcado (ya lo está; conservar), botón cerrar.
+  - **Celular (≤ 600 px):** la barra muestra volver, título de la parte legible (se acorta a "Parte 1" si no cabe, sin "…" a medias) e íconos de 44 px; el tiempo restante puede ir bajo la barra de progreso o dentro de "Aa". Los paneles se abren como **hoja inferior** (bottom sheet) a todo el ancho, con asa, título, botón cerrar, fondo oscurecido y scroll interno; nada se sale de pantalla a 360 px. El tutorial no se dibuja encima de un panel abierto.
+  - Todo sigue la identidad monocroma de BDUEM (negro, blanco, Inter en la interfaz), sin color.
+  - Teclado y lector de pantalla siguen funcionando (roles, `aria-*`, foco).
+
+### LC-03 — Verificación en el navegador
+- **Terminado cuando:** lint y build sin errores; en el lector local con el texto real, la tarjeta se genera en las tres variantes simulando un equipo sin fuentes de respaldo; capturas a 1440 y 390 px de barra, paneles, menú de selección y diálogo de la tarjeta sin encimados ni recortes.
+
+---
+
 ## Fases siguientes (se detallan al empezar)
 
 ### Pase de diseño con materiales reales
@@ -991,4 +1034,6 @@ Se detalla al empezar (2026-11-27). Despliegue en **Vercel** (decidido con el ar
 | 2026-11-27 | F6-03/04 | El artista agregó `NEXT_PUBLIC_SITE_URL=https://somoshunder.com` y volvió a desplegar: canonical, `og:url`, `og:image`, JSON-LD, sitemap (sin rastro de `vercel.app`) y robots ya usan `somoshunder.com`. Autorizó `somoshunder.com` en Firebase Auth y confirmó que el inicio de sesión con Google funciona en el dominio. `www.somoshunder.com` está en Vercel con redirección 308, pero los DNS del dominio son de Cloudflare y ahí falta el registro CNAME `www` (los servidores de Cloudflare responden que no existe). ✅ |
 | 2026-11-27 | F6-03 | El artista creó en Cloudflare el CNAME `www` → `2b7a6bfdba8f2bf7.vercel-dns-017.com` (DNS only; un primer intento apuntaba a `ns1.vercel-dns.com`, que es un servidor de nombres). `https://www.somoshunder.com/…` redirige a `https://somoshunder.com/…` con certificado válido. Queda F6-05: qué hacer con el sitio viejo en Firebase Hosting. ✅ |
 | 2026-11-27 | — | Pedido del artista: Supernoba deja de ser la portada de `somoshunder.com` (la raíz será otro proyecto) y vive completo bajo **`/@supernoba`** con `basePath`. Worker: helper `withBasePath()` aplicado en imágenes locales, SVG del cielo, audio y Media Session, PDF, kit de prensa, firma de Cloudinary y vistas previas del admin; canonical, Open Graph, JSON-LD, sitemap y manifest con el prefijo; redirecciones permanentes de las rutas viejas (y `/parte1…4` en un salto) y `/` → `/@supernoba` temporal (307) hasta que el otro proyecto tome la raíz. Con `@` en el `basePath`, Next ponía sin prefijo los íconos de `app/`: pasan a `public/` con `metadata.icons`. Probado en producción local (3195, ya detenido): todo 200 bajo el prefijo, 404 reales, 0 rutas sin prefijo en el HTML de 17 páginas y sus 407 recursos en 200. El orquestador lo revisó en el navegador (portada, cielo, audio, Sobre mí). El proyecto de la raíz necesitará reescribir `/@supernoba` y `/@supernoba/:path*` a este despliegue y servir el `robots.txt` del dominio. |
-
+| 2026-11-28 | LC-01 | Worker arregló la carga de fuentes de la tarjeta (primer nombre de familia, catch y tope de 3 s por carga), quitó el polvo de la zona del texto y las comillas duplicadas, y rehízo el diálogo (título, ✕, acción principal, Copiar imagen, Reintentar). Orquestador revisó las capturas a 1440 y 390 px en un equipo sin fuentes de respaldo. ✅ |
+| 2026-11-28 | LC-02 | Worker unificó los paneles en `ReaderSheet` (un solo panel abierto, Escape y clic fuera devuelven el foco; hoja inferior en celular), etiquetas y estado activo en la barra, tarjetas de cita con botones Ir / Copiar / Imagen / Borrar con confirmación, menú de selección arriba de la selección en escritorio con íconos y "Imagen". En celular el menú de selección va abajo para no chocar con el del sistema. ✅ |
+| 2026-11-28 | LC-03 | Orquestador revisó capturas a 1440, 390 y 360 px; lint y build sin errores. Pendiente: probar "Compartir" (Web Share de archivos) en un teléfono real. ✅ |
