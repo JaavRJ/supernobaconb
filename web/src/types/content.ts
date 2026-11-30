@@ -89,6 +89,8 @@ export interface Era {
   /** Fecha ISO en que empezó cada fase */
   phaseDates: Partial<Record<EraPhase, string>>;
   description: string;
+  /** Ruta interna oculta a la que lleva la señal de la nebulosa (no revela nada en el cielo) */
+  signalHref?: string;
   theme: EraThemeTokens;
 }
 

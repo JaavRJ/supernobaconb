@@ -8,6 +8,8 @@ import styles from "./Sky.module.css";
 interface SignalPanelProps {
   id: string;
   signal: SkySignal | null;
+  /** Ruta interna a la que lleva la señal (se escribe sin el basePath) */
+  href?: string;
   style: CSSProperties;
   /** Id del botón de la nebulosa: un clic en él no cuenta como "fuera" */
   triggerId: string;
@@ -31,7 +33,7 @@ function describe(signal: SkySignal | null): string {
 }
 
 /** Panel de "transmisión interceptada" junto a una nebulosa; solo se monta mientras está abierto */
-export function SignalPanel({ id, signal, style, triggerId, onClose }: SignalPanelProps) {
+export function SignalPanel({ id, signal, href, style, triggerId, onClose }: SignalPanelProps) {
   const panel = useRef<HTMLDivElement>(null);
   const [reduced] = useState(prefersReducedMotion);
   const phrase = signal?.kind === "frase" ? signal.content : "";
@@ -107,6 +109,11 @@ export function SignalPanel({ id, signal, style, triggerId, onClose }: SignalPan
       <div className={styles.srOnly} aria-live="polite">
         {announcement}
       </div>
+      {href && (
+        <a className={styles.signalLink} href={withBasePath(href)}>
+          Seguir la señal →
+        </a>
+      )}
       <button type="button" className={styles.signalClose} onClick={() => onClose(true)}>
         Cerrar
       </button>

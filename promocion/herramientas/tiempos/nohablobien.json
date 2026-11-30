@@ -1,0 +1,188 @@
+[
+ {
+  "verso": "Yo solo quería estudiar aves",
+  "inicio": 13.28,
+  "fin": 17.8,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Pero el mundo te exige billetes para que te sean sinceros",
+  "inicio": 17.8,
+  "fin": 24.7,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Busqué trabajo porque sin dinero no hay forma de estar vivo",
+  "inicio": 24.7,
+  "fin": 32.24,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Y ahora me toca crecer de golpe para no perderme en sus esquivos",
+  "inicio": 32.24,
+  "fin": 39.5,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Siento que la vida se me pasa y apenas voy a cumplir veinte",
+  "inicio": 39.5,
+  "fin": 45.44,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Que tomo malas decisiones y no puedo remediarme",
+  "inicio": 45.44,
+  "fin": 52.82,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Nunca aprendí a hablar como una persona normal",
+  "inicio": 54.95,
+  "fin": 58.46,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Quizá por eso necesito tantos cambios",
+  "inicio": 58.46,
+  "fin": 63.58,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Sigo pensando que tengo dieciséis aunque pasen los años",
+  "inicio": 64.55,
+  "fin": 69.72,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Y por eso miento sobre todo, porque ni yo sé qué estoy viviendo",
+  "inicio": 69.72,
+  "fin": 76.6,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Mis amigos no son un ejemplo, pero al final son humanos",
+  "inicio": 76.6,
+  "fin": 84.06,
+  "confianza": 1.0
+ },
+ {
+  "verso": "¿Son malas personas o solo se sienten peor que yo?",
+  "inicio": 84.06,
+  "fin": 92.14,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Grítame, por favor, ¿sigues ahí?",
+  "inicio": 92.14,
+  "fin": 97.12,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Te quiero gritar y que me grites de regreso",
+  "inicio": 97.12,
+  "fin": 101.1,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Necesito que grites que me vas a esperar",
+  "inicio": 104.58,
+  "fin": 107.74,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Haz lo importante que tengas, me quedo aquí esperando",
+  "inicio": 112.56,
+  "fin": 116.54,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Porque no quiero morirme y solo haber nacido",
+  "inicio": 116.54,
+  "fin": 122.46,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Porque no quiero morirme y haber tenido un solo año bueno",
+  "inicio": 124.28,
+  "fin": 135.28,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Te quiero gritar y que me grites de regreso",
+  "inicio": 135.76,
+  "fin": 143.26,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Necesito que grites que me vas a esperar",
+  "inicio": 143.26,
+  "fin": 152.44,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Te quiero gritar y que me grites de regreso",
+  "inicio": 152.44,
+  "fin": 160.84,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Necesito que grites que me vas a esperar",
+  "inicio": 160.84,
+  "fin": 170.42,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Voy a necesitar tiempo, no sé cuánto, solo dámelo entero",
+  "inicio": 171.4,
+  "fin": 177.52,
+  "confianza": 0.86
+ },
+ {
+  "verso": "Si me voy de viaje lejos, dime que empiezas desde cero",
+  "inicio": 178.48,
+  "fin": 185.18,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Esperando por mí, aunque hable sin entenderme",
+  "inicio": 185.18,
+  "fin": 187.66,
+  "confianza": 0.92
+ },
+ {
+  "verso": "Y me pregunto, ¿qué más necesito para hacerte feliz?",
+  "inicio": 188.56,
+  "fin": 194.02,
+  "confianza": 1.0
+ },
+ {
+  "verso": "¿Solo que no me muera?",
+  "inicio": 196.22,
+  "fin": 198.16,
+  "confianza": 0.89
+ },
+ {
+  "verso": "Y por eso miento todo el tiempo, porque mi cabeza sigue decidiendo",
+  "inicio": 199.36,
+  "fin": 208.08,
+  "confianza": 1.0
+ },
+ {
+  "verso": "Por eso pido que me grites... para saber que me estás oyendo",
+  "inicio": 208.08,
+  "fin": 216.98,
+  "confianza": 0.92
+ },
+ {
+  "verso": "Fucking Supernoba",
+  "inicio": null,
+  "fin": null,
+  "confianza": 0.0
+ },
+ {
+  "verso": "Would you notice?",
+  "inicio": null,
+  "fin": null,
+  "confianza": 0.0
+ }
+]

@@ -100,4 +100,16 @@ export const works: Work[] = [
     ],
     href: "/proceso/supernobaconb-web",
   },
+  {
+    id: "somoshunder",
+    title: "Somos Hunder",
+    constellation: "jabi",
+    type: "proyecto",
+    era: "bduem",
+    role: "orbita",
+    releaseDate: "2026-11-27",
+    summary: "Páginas gratis para artistas independientes de cualquier disciplina.",
+    links: [{ platform: "web", url: "https://somoshunder.com" }],
+    href: "/proceso/somoshunder",
+  },
 ];

@@ -48,13 +48,7 @@ const nextConfig: NextConfig = {
       basePath: false as const,
       permanent: true,
     }));
-    return [
-      ...oldPaths,
-      ...parts,
-      // TEMPORAL (307): solo mientras el otro proyecto no tome la raíz del dominio.
-      // Cuando lo haga, esta regla se quita (la raíz ya no llegará a este despliegue).
-      { source: "/", destination: BASE_PATH, basePath: false as const, permanent: false },
-    ];
+    return [...oldPaths, ...parts];
   },
 };
 

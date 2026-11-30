@@ -45,10 +45,12 @@ Los agentes están definidos en [`.claude/agents/worker.md`](../.claude/agents/w
 | 3 — Música | ✅ Hecha | 7 / 7 |
 | 4 — Jabi, videos, tienda y sobre mí | ✅ Hecha | 10 / 10 |
 | Ajustes del artista tras la fase 4 | ✅ Hecha | 14 / 14 |
-| Pase de diseño con materiales reales | ⬜ Pendiente | se adelanta si llegan antes los materiales |
-| 5 — Admin ampliado | ✅ Hecha | 9 / 12 + 4 correcciones (F5-C1 a F5-C4) |
+| Pase de diseño con materiales reales | ⬜ Pendiente | un día entero con el artista, cuando lleguen los materiales |
+| Pendientes menores del admin | ⬜ Pendiente | 0 / 5 |
+| 5 — Admin ampliado | ✅ Hecha | 12 / 12 + 4 correcciones (F5-C1 a F5-C4) |
 | 6 — Publicación | 🔨 En curso | 4 / 5 |
 | Ajustes del lector tras pruebas del artista | ✅ Hecha | 3 / 3 |
+| Aniversario de BDUEM (1 dic 2026) | 🔨 En curso | 5 / 7 (mapa 3D y acceso a los audios, por decidir) |
 
 ---
 
@@ -728,11 +730,11 @@ Revisión de pendientes con el artista (2026-10-28). Esta lista **no toca** los 
 | F5-05 | Obras y su posición en el cielo | Worker | F5-04 | ✅ |
 | F5-06 | Canciones (letra, créditos, audio) y videos | Worker | F5-04 | ✅ |
 | F5-07 | Hilos y nebulosa (señales) | Worker | F5-04 | ✅ |
-| F5-08 | Fotos, productos, Sobre mí y redes | Worker | F5-04 | ⏸️ |
-| F5-09 | Diario del proceso y escritos | Worker | F5-04 | ⏸️ |
+| F5-08 | Fotos, productos, Sobre mí y redes | Worker | F5-04 | ✅ (se terminó en F5-C4a) |
+| F5-09 | Diario del proceso y escritos | Worker | F5-04 | ✅ (se terminó en F5-C4b) |
 | F5-10 | Libro: partes, capítulos y notas del autor | Worker | F5-03 | ✅ |
 | F5-11 | Newsletter: lista e intereses con exportación CSV | Worker | F5-02, F5-03 | ✅ |
-| F5-12 | Verificación final de la fase | Orquestador | todas | ✅ (falta push) |
+| F5-12 | Verificación final de la fase | Orquestador | todas | ✅ |
 
 **Orden y paralelo:** F5-01 y F5-03 en paralelo (no comparten archivos) mientras el orquestador hace F5-02. Luego F5-04. Después las secciones del admin (F5-05 a F5-11) de dos en dos o de tres en tres: cada una vive en su carpeta `web/src/components/admin/<sección>/` y su ruta `web/src/app/admin/<sección>/`, y solo usan las piezas comunes de F5-03 sin cambiarlas (si necesitan una pieza común nueva, la pide el orquestador). F5-10 y F5-11 no dependen de F5-04 y pueden ir antes. Solo un agente corre `npm run build` a la vez. No se toca `web/src/components/sky/` salvo lo que pida F5-05 para mover estrellas, y solo si el Pase de movimiento ya cerró.
 
@@ -877,11 +879,56 @@ Detectado el 2026-11-28 probando el sitio (escritorio y celular). Diagnóstico d
 - **Terminado cuando:** lint y build sin errores; en el lector local con el texto real, la tarjeta se genera en las tres variantes simulando un equipo sin fuentes de respaldo; capturas a 1440 y 390 px de barra, paneles, menú de selección y diálogo de la tarjeta sin encimados ni recortes.
 
 ---
+## Aniversario de BDUEM (1 de diciembre de 2026)
+
+Pedido del artista el 2026-11-29: mostrar lo que viene. El detalle de lo que queda por decidir está en [BRIEF-MAPA-Y-SPOILERS.md](BRIEF-MAPA-Y-SPOILERS.md).
+
+| ID | Tarea | Quién | Depende de | Estado |
+|---|---|---|---|---|
+| AN-01 | Vistazo del Acto I del libro nuevo ("superlibro 2"): caps. 1 a 4, estilo terminal, en `/superlibro2` (oculta, `noindex`) | Orquestador | — | ✅ |
+| AN-02 | La nebulosa de la era 2 lleva a esa página con "Seguir la señal →" (`Era.signalHref`); la era sigue sin nombre | Orquestador | AN-01 | ✅ |
+| AN-03 | Somos Hunder como proyecto de Jabi (obra `somoshunder` y su ficha) | Orquestador | — | ✅ (falta importarla en Firestore) |
+| AN-04 | Audios adelanto en MP3: Brillo completa y 4 fragmentos de 30 s, en `/frecuencias` (oculta, `noindex`) | Orquestador | — | ✅ |
+| AN-05 | Quitar lo que se veía de más: estrellas de avances en el mapa y sección en Música | Orquestador | — | ✅ |
+| AN-06 | Acceso oculto a `/frecuencias` (clic o gesto no obvio; hoy nada la enlaza) | Opus | AN-04 | ⬜ |
+| AN-07 | Mapa estelar en 3D, al estilo de los mapas de galaxia de los videojuegos de Star Wars (el actual es un SVG 2D que el artista considera mal construido) | Opus | — | ⬜ |
+
+**Decisiones**
+- El libro se llama "superlibro 2" solo como nombre clave; el título real está por decidir. El audio `08_05_26` no tiene nombre y se muestra con el del archivo.
+- Los audios son composiciones propias que el artista planea para otros artistas; los fragmentos duran 30 s, sin fundidos, y empiezan en un punto con música.
+- Los avances **no** son estrellas visibles del mapa: son contenido oculto al que se llega con un gesto no obvio.
+- Firestore manda sobre la semilla local: para que Somos Hunder salga en producción hay que importarla en Admin → Importar. En Firestore quedaron documentos de prueba (`works/superlibro2` y `works/spoiler-*`, con un tipo que ya no existe): el sitio los ignora y conviene borrarlos desde Admin → Obras.
 
 ## Fases siguientes (se detallan al empezar)
 
 ### Pase de diseño con materiales reales
-Cuando lleguen portadas, fotos y la estética de cada era (se adelanta si llegan antes): reemplazar portadas generadas y textos de relleno · ajustar el tema definitivo de cada era · revisar portada, cielo y páginas de obra con imágenes reales en escritorio y celular.
+**Un día entero de trabajo con el artista.** Cuando lleguen portadas, fotos y la estética de cada era (se adelanta si llegan antes): reemplazar portadas generadas y textos de relleno · ajustar el tema definitivo de cada era · revisar portada, cielo y páginas de obra con imágenes reales en escritorio y celular.
+
+### Pendientes menores del admin
+Quedaron anotados al cerrar F5-C4a y F5-C4b. Ninguno bloquea la publicación.
+
+| ID | Tarea | Quién | Depende de | Estado |
+|---|---|---|---|---|
+| PM-01 | Mostrar el pie de foto en el sitio | Worker | — | ⬜ |
+| PM-02 | Reordenar los productos de la tienda en el admin | Worker | — | ⬜ |
+| PM-03 | Regenerar solo el kit de prensa en PDF | Worker | — | ⬜ |
+| PM-04 | Ver y limpiar en el admin los textos huérfanos de escritos | Worker | — | ⬜ |
+| PM-05 | Evitar que el id de una entrada del diario choque con el de un proyecto | Worker | — | ⬜ |
+
+#### PM-01 — Pie de foto en el sitio
+- **Terminado cuando:** el pie que se guarda en `/admin/fotos` se ve debajo de cada foto en la galería pública (y en la vista ampliada, si la hay), sin romper el diseño a 1440 y 390 px; las fotos sin pie se ven igual que hoy.
+
+#### PM-02 — Orden de los productos
+- **Terminado cuando:** en el admin los productos se pueden subir y bajar (como las fotos, guardando el orden en un lote atómico) y la tienda los muestra en ese orden.
+
+#### PM-03 — Kit de prensa en PDF
+- **Terminado cuando:** el PDF del kit sale de los datos actuales (bio, redes, fotos) sin regenerarlo a mano: se genera al pedirlo o se refresca al guardar en Sobre mí o Fotos, y el enlace de descarga siempre da la versión al día.
+
+#### PM-04 — Textos huérfanos de escritos
+- **Terminado cuando:** si un borrado quedó a medias y hay un `writings/{id}` sin su `works/{id}`, Literatura lo muestra con un aviso y deja borrarlo o volver a crear su estrella.
+
+#### PM-05 — Id del diario contra el de los proyectos
+- **Terminado cuando:** al crear una entrada del diario se comprueba que su id no exista ya como proyecto en Proceso (ni al revés); si choca, se propone otro y se avisa antes de guardar.
 
 ### Fase 5 — Admin ampliado
 Obras, eras, hilos, señales y posiciones en el cielo · canciones y audios · videos y productos · newsletter con intereses · migrar los datos locales a Firestore.
@@ -1037,3 +1084,7 @@ Se detalla al empezar (2026-11-27). Despliegue en **Vercel** (decidido con el ar
 | 2026-11-28 | LC-01 | Worker arregló la carga de fuentes de la tarjeta (primer nombre de familia, catch y tope de 3 s por carga), quitó el polvo de la zona del texto y las comillas duplicadas, y rehízo el diálogo (título, ✕, acción principal, Copiar imagen, Reintentar). Orquestador revisó las capturas a 1440 y 390 px en un equipo sin fuentes de respaldo. ✅ |
 | 2026-11-28 | LC-02 | Worker unificó los paneles en `ReaderSheet` (un solo panel abierto, Escape y clic fuera devuelven el foco; hoja inferior en celular), etiquetas y estado activo en la barra, tarjetas de cita con botones Ir / Copiar / Imagen / Borrar con confirmación, menú de selección arriba de la selección en escritorio con íconos y "Imagen". En celular el menú de selección va abajo para no chocar con el del sistema. ✅ |
 | 2026-11-28 | LC-03 | Orquestador revisó capturas a 1440, 390 y 360 px; lint y build sin errores. Pendiente: probar "Compartir" (Web Share de archivos) en un teléfono real. ✅ |
+| 2026-11-28 | — | Ya no aplica la nota de que otro proyecto tendrá que reescribir `/@supernoba` hacia este despliegue: se quitó de `web/next.config.ts` la redirección temporal (307) de `/` a `/@supernoba`. |
+| 2026-11-28 | F5 | Tablero al día: F5-08 y F5-09 se terminaron dentro de F5-C4a y F5-C4b; F5-12 ya está en `main`. Fase 5: 12 / 12. |
+| 2026-11-28 | — | El pase de diseño con materiales reales será un día entero con el artista. Se agregan PM-01 a PM-05 con los pendientes menores del admin. |
+| 2026-11-29 | AN-01 a AN-05 | Aniversario de BDUEM: vistazo del Acto I en `/superlibro2` (caps. 1 a 4, estética de terminal) enlazado desde la nebulosa; Somos Hunder en Jabi; cinco audios en MP3 en `/frecuencias` (los fragmentos se rehicieron sin fundidos y de 30 s porque el fundido dejaba el final mudo). Se quitaron del mapa y de Música las estrellas y la sección de avances. Pendiente: AN-06 y AN-07, con el brief para Opus. |

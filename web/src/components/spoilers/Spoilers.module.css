@@ -1,0 +1,50 @@
+.spoilers {
+  max-width: 40rem;
+  margin: 4rem auto 2rem;
+  padding: 0 1.25rem;
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+
+.spoilers:hover,
+.spoilers:focus-within {
+  opacity: 1;
+}
+
+.heading {
+  margin: 0 0 0.75rem;
+  color: var(--era-fg-muted, #9a9a9a);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.title {
+  font-size: 0.9rem;
+}
+
+.note {
+  color: var(--era-fg-muted, #9a9a9a);
+}
+
+.audio {
+  height: 2rem;
+  max-width: 100%;
+}
