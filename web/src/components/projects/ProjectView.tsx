@@ -88,12 +88,14 @@ export function ProjectView({ work, detail }: { work: Work; detail: ProjectDetai
               ))}
             </ul>
           </section>
-          <section aria-labelledby="project-stack">
-            <h2 id="project-stack" className={styles.heading}>
-              Stack
-            </h2>
-            <p className={styles.stack}>{detail.stack.join(" · ")}</p>
-          </section>
+          {detail.stack.length > 0 && (
+            <section aria-labelledby="project-stack">
+              <h2 id="project-stack" className={styles.heading}>
+                Stack
+              </h2>
+              <p className={styles.stack}>{detail.stack.join(" · ")}</p>
+            </section>
+          )}
         </aside>
       </div>
 

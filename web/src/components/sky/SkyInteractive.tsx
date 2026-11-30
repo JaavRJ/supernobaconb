@@ -25,6 +25,8 @@ interface SkyInteractiveProps {
   constellationColors: Record<string, string>;
   /** Señal activa de cada nebulosa (null si no hay) */
   signals?: Record<string, SkySignal | null>;
+  /** Ruta interna a la que lleva la señal de cada nebulosa, si tiene una */
+  nebulaLinks?: Record<string, string>;
   /** Cielo de una sola constelación: sin leyenda de hilos */
   compact?: boolean;
 }
@@ -111,6 +113,7 @@ export function SkyInteractive({
   starInfo,
   constellationColors,
   signals = {},
+  nebulaLinks = {},
   compact = false,
 }: SkyInteractiveProps) {
   const router = useRouter();
@@ -838,6 +841,7 @@ export function SkyInteractive({
                 <SignalPanel
                   id={`${prefix}-signal-${n.eraId}`}
                   signal={signals[n.eraId] ?? null}
+                  href={nebulaLinks[n.eraId]}
                   style={
                     {
                       left: `clamp(calc(var(--signal-w) / 2), ${left}, calc(100% - var(--signal-w) / 2))`,

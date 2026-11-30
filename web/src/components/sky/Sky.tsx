@@ -119,6 +119,11 @@ function FullSky({ c, layout }: { c: Content; layout: SkyLayout }) {
       : null;
   }
 
+  const nebulaLinks: Record<string, string> = {};
+  for (const era of getNebulas()) {
+    if (era.signalHref) nebulaLinks[alias.get(era.id)!] = era.signalHref;
+  }
+
   return (
     <SkyInteractive
       variants={{
@@ -127,6 +132,7 @@ function FullSky({ c, layout }: { c: Content; layout: SkyLayout }) {
       }}
       starInfo={buildStarInfo(c, layout)}
       signals={signals}
+      nebulaLinks={nebulaLinks}
       constellationColors={Object.fromEntries(constellations.map((k) => [k.id, k.color]))}
     />
   );

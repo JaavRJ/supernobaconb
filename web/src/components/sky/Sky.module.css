@@ -815,6 +815,20 @@
   animation: scan-move 4s linear infinite;
 }
 
+.signalLink {
+  align-self: flex-start;
+  margin-top: 0.75rem;
+  color: var(--era-accent);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.signalLink:focus-visible {
+  outline: 2px solid var(--era-accent);
+  outline-offset: 2px;
+}
+
 .signalClose {
   flex: none;
   align-self: flex-start;

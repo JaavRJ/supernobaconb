@@ -52,4 +52,24 @@ export const projectDetails: ProjectDetail[] = [
     repo: { url: "https://github.com/JaavRJ/supernobaconb" },
     demo: { url: "https://supernobaconb.web.app", label: "Versión en línea" },
   },
+  {
+    workId: "somoshunder",
+    tagline: "Páginas gratis para artistas que van por su cuenta, de cualquier disciplina.",
+    role: "Páginas y sistema, con Horchoata y Alberto",
+    paragraphs: [
+      "Somos Hunder es un equipo de la Ciudad de México que arma una página propia, en somoshunder.com/@tunombre, para artistas independientes: música, escritura, artes visuales, danza, teatro, foto, cine. Cada página se diseña a partir de la obra de quien la pide, no de una plantilla.",
+      "Nació como respuesta a pagar dominio, servidor y diseño, o a conformarse con una lista de enlaces en un sitio que no es de uno. Es gratis; quien quiera y pueda da una aportación voluntaria, y si no, el puesto va igual.",
+      "No hay registro abierto: cada solicitud la lee una persona del equipo, que escribe al artista antes de armar su puesto. No son disquera, agencia ni plataforma de redes, y no se queda con los derechos de nadie. El primer puesto, el SH-001, es el de este sitio.",
+    ],
+    highlights: [
+      "Una página a la medida por artista, en somoshunder.com/@nombre",
+      "Gratis; la aportación es voluntaria",
+      "Cada solicitud la revisa una persona, sin registro abierto",
+      "Sin anuncios, sin venta de datos y sin ceder derechos",
+    ],
+    stack: [],
+    screenshots: [],
+    repo: { private: true },
+    demo: { url: "https://somoshunder.com", label: "Ver Somos Hunder" },
+  },
 ];

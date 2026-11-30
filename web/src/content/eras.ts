@@ -30,6 +30,7 @@ export const eras: Era[] = [
     phase: "nebulosa",
     phaseDates: { nebulosa: "2026-09-01" },
     description: "Una nube tenue. Todavía no se deja ver.",
+    signalHref: "/superlibro2",
     theme: {
       bg: "#0e0a12",
       bgElevated: "#18111e",

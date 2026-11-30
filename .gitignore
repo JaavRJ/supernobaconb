@@ -31,3 +31,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 src/firebase/config.ts
+# promoción: videos e imágenes generados (se recrean con promocion/herramientas/generar.py)
+/promocion/videos/
+/promocion/imagenes/
+/promocion/edits/
+/promocion/fondos/
+/promocion/herramientas/tiempos/*.palabras.json
