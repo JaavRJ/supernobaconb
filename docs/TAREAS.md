@@ -891,13 +891,63 @@ Pedido del artista el 2026-11-29: mostrar lo que viene. El detalle de lo que que
 | AN-04 | Audios adelanto en MP3: Brillo completa y 4 fragmentos de 30 s, en `/frecuencias` (oculta, `noindex`) | Orquestador | — | ✅ |
 | AN-05 | Quitar lo que se veía de más: estrellas de avances en el mapa y sección en Música | Orquestador | — | ✅ |
 | AN-06 | Acceso oculto a `/frecuencias` (clic o gesto no obvio; hoy nada la enlaza) | Opus | AN-04 | ⬜ |
-| AN-07 | Mapa estelar en 3D, al estilo de los mapas de galaxia de los videojuegos de Star Wars (el actual es un SVG 2D que el artista considera mal construido) | Opus | — | ⬜ |
+| AN-07 | Mapa estelar en 3D: el **astrolabio**, una galaxia holográfica con identidad propia (detalle abajo). Diseño aceptado por el artista el 2026-11-30 | Opus + workers | — | 🔨 |
 
 **Decisiones**
 - El libro se llama "superlibro 2" solo como nombre clave; el título real está por decidir. El audio `08_05_26` no tiene nombre y se muestra con el del archivo.
 - Los audios son composiciones propias que el artista planea para otros artistas; los fragmentos duran 30 s, sin fundidos, y empiezan en un punto con música.
 - Los avances **no** son estrellas visibles del mapa: son contenido oculto al que se llega con un gesto no obvio.
 - Firestore manda sobre la semilla local: para que Somos Hunder salga en producción hay que importarla en Admin → Importar. En Firestore quedaron documentos de prueba (`works/superlibro2` y `works/spoiler-*`, con un tipo que ya no existe): el sitio los ignora y conviene borrarlos desde Admin → Obras.
+
+### AN-07 — Mapa estelar 3D: el astrolabio
+
+Diseño preliminar: [diseno-mapa-3d/preliminar.html](diseno-mapa-3d/preliminar.html). Es un boceto para decidir la dirección, no código para copiar.
+
+**Qué falla hoy:** las estrellas se acomodan sin una regla que se entienda, las líneas se cruzan, todo está en un plano, hay que viajar a una constelación antes de poder abrir una obra, y con pocas obras se ve vacío.
+
+**Regla del mapa**
+- **Centro:** BDUEM, con la estrella-brújula y el único resplandor cálido. Sus cuatro partes la orbitan como lunas y cada una abre su lectura (si ya está publicada).
+- **Tres brazos de galaxia:** Proceso (Jabi), Literatura (noba) y Música (Supernoba). La distancia al centro es el tiempo: lo más nuevo queda más afuera y brilla más. Las líneas siguen el brazo, así que no se cruzan.
+- **Profundidad legible:** cada obra flota sobre el plano con un hilo vertical que marca dónde cae.
+- **Hilos:** arcos por encima del plano; tenues en reposo, claros al elegir una obra. Se distinguen por trazo.
+- **Nebulosa:** nube fuera de los brazos, con su panel de señal. Al navegador solo llega su alias.
+- **Astrolabio:** tres aros finos inclinados con marcas de grados. Blancos y grises. Las referencias son de género: no se copian su esfera, su pedestal, su cian ni sus zonas o nombres.
+- Un segundo libro no desplaza a BDUEM: entra a su brazo como núcleo con sus propias lunas.
+
+**Interacción**
+- Arrastrar gira; botones + y − acercan; Ctrl + rueda o pellizco también. **La rueda sola y el dedo en vertical siguen bajando la página.**
+- Clic en una obra: la cámara vuela y abre una ficha fija con "Abrir obra" (lateral en escritorio, hoja inferior en celular). No hace falta entrar antes a su constelación.
+- Botones Música, Literatura y Proceso enmarcan su brazo; "Todo el mapa" y Escape regresan.
+- Teclado: cada obra es un elemento real del DOM, en orden, con foco visible. "Ver como lista" muestra lo mismo en texto.
+- Movimiento reducido: sin giro ni vuelos; la cámara salta.
+
+**Decisiones técnicas**
+- `three` sin react-three-fiber ni posprocesado: menos peso y una sola escena que controlar. Los halos son sprites aditivos. Versión exacta fijada.
+- Todo lo nuevo vive en `web/src/components/sky3d/`. **`web/src/components/sky/` se conserva**: es el respaldo sin WebGL o sin JS, dibuja `/musica` y `/proceso`, y lo usa el mapa del admin. Además evita chocar con AN-06, que puede estar tocando esa carpeta en otra copia.
+- El servidor entrega el mapa 2D; el 3D se carga aparte (import dinámico) al acercarse a la pantalla y lo reemplaza cuando pinta su primer cuadro. El hueco mide lo mismo (CLS 0).
+- `skyPosition` no mueve el mapa 3D: la posición sale de la fecha y el brazo. El admin sigue moviendo el 2D y debe avisarlo.
+- Las obras `hidden` nunca entran a los datos del mapa. AN-06 no se implementa aquí.
+
+| ID | Tarea | Archivos | Depende de | Estado |
+|---|---|---|---|---|
+| AN-07a | Datos y posiciones 3D: función pura y determinista | `sky3d/layout3d.ts`, `sky3d/data.ts` | — | 🔨 |
+| AN-07b | Escena: galaxia, aros, estrellas, lunas, hilos, nebulosa y cámara | `sky3d/scene/*`, `package.json` y su lock (solo `three` y sus tipos) | AN-07a | ⬜ |
+| AN-07c | Interfaz accesible: etiquetas, ficha, controles, lista y panel de señal | `sky3d/*.tsx`, `sky3d/*.module.css` | AN-07a | ⬜ |
+| AN-07d | Integración en la portada, respaldo 2D y aviso en el admin | `app/page.tsx`, `sky3d/SkyMap3D.tsx`, texto de `admin/obras/SkyMap.tsx` | AN-07b, AN-07c | ⬜ |
+| AN-07e | Rendimiento y celular | `sky3d/*` | AN-07d | ⬜ |
+| AN-07f | Revisión y verificación en el navegador | — | AN-07e | ⬜ |
+
+Orden: a → (b y c en paralelo, sin archivos en común; primero se acuerda la interfaz en `layout3d.ts`) → d → e → f. Reviewer en cada una; máximo 2 rondas.
+
+**Terminado cuando**
+- a: mismo resultado con los mismos datos; obras sin fecha, brazos vacíos, 1 y 40 obras no se enciman; ninguna obra oculta ni nombre de la nebulosa en la salida.
+- b: libera GPU, eventos y temporizadores al desmontar; se detiene fuera de pantalla y con la pestaña oculta; recupera o cede al 2D si se pierde el contexto WebGL.
+- c: todo se usa solo con teclado; foco vuelve a su origen al cerrar; áreas de 44 px; nada se sale a 360 px.
+- d: con WebGL apagado se ve el 2D; con JS apagado también; los enlaces respetan `/@supernoba`; `/musica`, `/proceso` y el admin no cambian salvo el aviso.
+- e: el 3D pesa ≤ 200 KB comprimido y no entra al JS inicial; DPR máximo 1.75; meta de 50 cuadros por segundo en un celular medio; Lighthouse móvil no baja más de 3 puntos contra main, accesibilidad 100 y CLS 0.
+- f: tipos, lint y build limpios; capturas a 1440, 768 y 390 px; teclado, movimiento reducido, sin WebGL y privacidad de la nebulosa comprobados.
+
+**Fecha:** no bloquea el 1 de diciembre. Se construye en una rama aparte y solo se publica al pasar AN-07f y con el visto bueno del artista.
 
 ## Fases siguientes (se detallan al empezar)
 
