@@ -930,9 +930,9 @@ Diseño preliminar: [diseno-mapa-3d/preliminar.html](diseno-mapa-3d/preliminar.h
 
 | ID | Tarea | Archivos | Depende de | Estado |
 |---|---|---|---|---|
-| AN-07a | Datos y posiciones 3D: función pura y determinista | `sky3d/layout3d.ts`, `sky3d/data.ts` | — | 🔨 |
-| AN-07b | Escena: galaxia, aros, estrellas, lunas, hilos, nebulosa y cámara | `sky3d/scene/*`, `package.json` y su lock (solo `three` y sus tipos) | AN-07a | ⬜ |
-| AN-07c | Interfaz accesible: etiquetas, ficha, controles, lista y panel de señal | `sky3d/*.tsx`, `sky3d/*.module.css` | AN-07a | ⬜ |
+| AN-07a | Datos y posiciones 3D: función pura y determinista | `sky3d/layout3d.ts`, `sky3d/data.ts` | — | ✅ |
+| AN-07b | Escena: galaxia, aros, estrellas, lunas, hilos, nebulosa y cámara | `sky3d/scene/*`, `package.json` y su lock (solo `three` y sus tipos) | AN-07a | 🔨 |
+| AN-07c | Interfaz accesible: etiquetas, ficha, controles, lista y panel de señal | `sky3d/*.tsx`, `sky3d/*.module.css` | AN-07a | 🔨 |
 | AN-07d | Integración en la portada, respaldo 2D y aviso en el admin | `app/page.tsx`, `sky3d/SkyMap3D.tsx`, texto de `admin/obras/SkyMap.tsx` | AN-07b, AN-07c | ⬜ |
 | AN-07e | Rendimiento y celular | `sky3d/*` | AN-07d | ⬜ |
 | AN-07f | Revisión y verificación en el navegador | — | AN-07e | ⬜ |
