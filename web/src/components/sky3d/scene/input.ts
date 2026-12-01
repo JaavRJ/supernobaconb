@@ -73,6 +73,8 @@ export function attachInput(canvas: HTMLCanvasElement, handlers: InputHandlers):
   };
 
   const down = (e: PointerEvent) => {
+    // Un toque nuevo es intención nueva: el clic que se iba a anular era el del arrastre anterior
+    stopSwallowing();
     if (ignored(e) || (e.pointerType === "mouse" && e.button !== 0)) return;
     pointers.set(e.pointerId, {
       x: e.clientX,

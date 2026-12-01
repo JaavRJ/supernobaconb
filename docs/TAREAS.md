@@ -894,7 +894,7 @@ Pedido del artista el 2026-11-29: mostrar lo que viene. El detalle de lo que que
 | AN-08 | Servidor de `/frecuencias`: audios cifrados, validación y cookie firmada | Worker | AN-04 | ✅ |
 | AN-09 | Radio NOBA 40.6 FM y sus cinco retos (dial, fecha, trivia, cápsulas, casete) | Worker | AN-08 | ✅ |
 | AN-10 | Terminal usable en `/superlibro2` y piloto en el footer | Worker | AN-08 | ✅ |
-| AN-07 | Mapa estelar en 3D: el **astrolabio**, una galaxia holográfica con identidad propia (detalle abajo). Diseño aceptado por el artista el 2026-11-30 | Opus + workers | — | 🔨 |
+| AN-07 | Mapa estelar en 3D: el **astrolabio**, una galaxia holográfica con identidad propia (detalle abajo). Diseño aceptado por el artista el 2026-11-30 | Opus + workers | — | 👀 |
 
 **Terminado cuando (AN-08 a AN-10)**
 - AN-08: sin cookie válida ningún audio ni pieza se entrega; una cookie alterada cuenta como vacía; las respuestas mal formadas dan 400 y un reto bloqueado, 403; el audio admite Range; las respuestas nunca llegan al cliente; sin `FRECUENCIAS_SECRET` responde 503.
@@ -939,11 +939,11 @@ Diseño preliminar: [diseno-mapa-3d/preliminar.html](diseno-mapa-3d/preliminar.h
 | ID | Tarea | Archivos | Depende de | Estado |
 |---|---|---|---|---|
 | AN-07a | Datos y posiciones 3D: función pura y determinista | `sky3d/layout3d.ts`, `sky3d/data.ts` | — | ✅ |
-| AN-07b | Escena: galaxia, aros, estrellas, lunas, hilos, nebulosa y cámara | `sky3d/scene/*`, `package.json` y su lock (solo `three` y sus tipos) | AN-07a | 👀 |
-| AN-07c | Interfaz accesible: etiquetas, ficha, controles, lista y panel de señal | `sky3d/*.tsx`, `sky3d/*.module.css` | AN-07a | 👀 |
-| AN-07d | Integración en la portada, respaldo 2D y aviso en el admin | `app/page.tsx`, `sky3d/SkyMap3D.tsx`, texto de `admin/obras/SkyMap.tsx` | AN-07b, AN-07c | 👀 |
+| AN-07b | Escena: galaxia, aros, estrellas, lunas, hilos, nebulosa y cámara | `sky3d/scene/*`, `package.json` y su lock (solo `three` y sus tipos) | AN-07a | ✅ |
+| AN-07c | Interfaz accesible: etiquetas, ficha, controles, lista y panel de señal | `sky3d/*.tsx`, `sky3d/*.module.css` | AN-07a | ✅ |
+| AN-07d | Integración en la portada, respaldo 2D y aviso en el admin | `app/page.tsx`, `sky3d/SkyMap3D.tsx`, texto de `admin/obras/SkyMap.tsx` | AN-07b, AN-07c | ✅ |
 | AN-07e | Rendimiento y celular | `sky3d/*` | AN-07d | 👀 |
-| AN-07f | Revisión y verificación en el navegador | — | AN-07e | 🔨 |
+| AN-07f | Revisión y verificación en el navegador | — | AN-07e | 👀 |
 
 Orden: a → (b y c en paralelo, sin archivos en común; primero se acuerda la interfaz en `layout3d.ts`) → d → e → f. Reviewer en cada una; máximo 2 rondas.
 
@@ -1147,5 +1147,6 @@ Se detalla al empezar (2026-11-27). Despliegue en **Vercel** (decidido con el ar
 | 2026-11-28 | — | El pase de diseño con materiales reales será un día entero con el artista. Se agregan PM-01 a PM-05 con los pendientes menores del admin. |
 | 2026-11-29 | AN-01 a AN-05 | Aniversario de BDUEM: vistazo del Acto I en `/superlibro2` (caps. 1 a 4, estética de terminal) enlazado desde la nebulosa; Somos Hunder en Jabi; cinco audios en MP3 en `/frecuencias` (los fragmentos se rehicieron sin fundidos y de 30 s porque el fundido dejaba el final mudo). Se quitaron del mapa y de Música las estrellas y la sección de avances. Pendiente: AN-06 y AN-07, con el brief para Opus. |
 | 2026-11-29 | AN-06, AN-08 a AN-10 | Radio NOBA 40.6 FM con cinco retos (la constelación se cambió por un casete roto), piloto y terminal. Audios cifrados en `web/private/frecuencias` porque el repo es público. Reviewer: trampa de Tab y revelado repetido, corregidos. Build, API y recorrido completo a 375 px probados. Falta `FRECUENCIAS_SECRET` en Vercel. 👀 |
+| 2026-12-01 | AN-07 | Mapa 3D en la rama `an-07-mapa-3d`. Reviewer aprobó en la segunda ronda; tipos, lint y build limpios. En navegador: ficha, arrastre, rueda libre, Tab, movimiento reducido, pérdida de WebGL y CLS 0.0003, a 1440, 768, 390 y 360 px. El 3D pesa 135 KB en gzip más unos 6 de interfaz y no entra al JS inicial. Falta: Lighthouse, 50 cuadros por segundo y toque real en un celular, y el visto bueno del artista. 👀 |
 | 2026-11-29 | AN-09b y AN-09c | Pedido del artista: dial solo de oído con perilla fina (40.637 ±0.004, sin barra de cercanía) y casete sin audio, con ocho tramos de onda real para arrastrar. Reviewer: aprobada; sus detalles se aplicaron. Falta que el artista elija las preguntas de la trivia. 👀 |
 | 2026-12-01 | AN-09 | Trivia con las seis preguntas que eligió el artista, sin decir el origen ni cuántas van bien; cinta horizontal con la onda de 4 ms. El artista pidió publicar; la radio sale "fuera del aire" hasta que ponga `FRECUENCIAS_SECRET` en Vercel. ✅ |

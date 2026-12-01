@@ -312,7 +312,7 @@ export const createSkyScene: CreateSkyScene = (canvas, data, options) => {
         const overview = next.arm === null && selected === null;
         const same = next.arm === view.arm && selected === view.selected;
         // La misma vista no reinicia el vuelo ni pisa el giro; "Todo el mapa" sí recentra si se movió
-        if (same && !(overview && moved)) return;
+        if (same && !moved) return;
         view = { arm: next.arm, selected };
         selectedMoon = selectedBody()?.moon !== undefined;
         moved = false;

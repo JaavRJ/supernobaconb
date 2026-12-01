@@ -56,6 +56,7 @@ export function SkyMapView({ data, createScene, onReady, onFail }: SkyMapViewPro
   const originRef = useRef<HTMLElement | null>(null);
   const listButtonRef = useRef<HTMLButtonElement>(null);
   const regionRef = useRef<HTMLDivElement>(null);
+  const revealTimer = useRef<number | undefined>(undefined);
 
   const narrow = useMedia(narrowStore);
   const reduced = useMedia(reducedStore);
@@ -285,14 +286,19 @@ export function SkyMapView({ data, createScene, onReady, onFail }: SkyMapViewPro
           // Con una ficha abierta o con el foco movido por código no se enmarca nada
           if (selected !== null || programmaticFocus.current) return;
           // Solo la escena cambia de vista: el brazo activo y el atenuado siguen como estaban
+          window.clearTimeout(revealTimer.current);
           revealed.current = true;
           handleRef.current?.setView({ arm: next, selected: null });
           announce(`Mostrando ${starById.get(id)?.title ?? "una nebulosa"}`);
         }}
         onRevealEnd={() => {
           if (!revealed.current) return;
-          revealed.current = false;
-          handleRef.current?.setView(viewRef.current);
+          // Se espera un momento: si el foco pasa a otra obra fuera de cuadro, no hay ida y vuelta de cámara
+          window.clearTimeout(revealTimer.current);
+          revealTimer.current = window.setTimeout(() => {
+            revealed.current = false;
+            handleRef.current?.setView(viewRef.current);
+          }, 0);
         }}
       />
 
