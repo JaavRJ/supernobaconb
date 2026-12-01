@@ -1,0 +1,380 @@
+/* Carcasa del radio: madera oscura, escala de vidrio ámbar, pilotos y pantalla. */
+.radio {
+  position: relative;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 1.5rem;
+  border: 1px solid #3a2f20;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(92deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 7px),
+    #17120d;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 235, 200, 0.07),
+    inset 0 -10px 24px rgba(0, 0, 0, 0.5),
+    0 18px 40px rgba(0, 0, 0, 0.55);
+  color: #d6d0c4;
+  font-family: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.name {
+  margin: 0;
+  color: #e0a458;
+  font-family: inherit;
+  font-size: clamp(1.25rem, 5.5vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 12px rgba(224, 164, 88, 0.35);
+}
+
+.tagline {
+  margin: 0;
+  color: #a39a85;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+}
+
+/* Escala de 30 a 50 MHz */
+.scale {
+  position: relative;
+  height: 76px;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+  border: 1px solid #0a0805;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #2a1f10 0%, #3b2a14 55%, #2a1f10 100%);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 235, 200, 0.08);
+}
+
+.track {
+  position: absolute;
+  inset: 0 20px;
+}
+
+.ticks {
+  position: absolute;
+  inset: 14px 0 30px;
+  background:
+    repeating-linear-gradient(90deg, rgba(240, 200, 140, 0.75) 0 1px, transparent 1px 5%) bottom / 100% 14px no-repeat,
+    repeating-linear-gradient(90deg, rgba(240, 200, 140, 0.4) 0 1px, transparent 1px 1.25%) bottom / 100% 7px no-repeat;
+}
+
+.mark {
+  position: absolute;
+  bottom: 8px;
+  transform: translateX(-50%);
+  color: #f0c88c;
+  font-size: 0.75rem;
+}
+
+.needle {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  margin-left: -1px;
+  background: #e0a458;
+  box-shadow: 0 0 10px 1px rgba(224, 164, 88, 0.8);
+  transition: left 500ms var(--ease-out, ease-out);
+}
+
+/* Perilla y pilotos */
+.controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+  margin-bottom: 1.25rem;
+}
+
+.knob {
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border: 1px solid #0a0805;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #4a3f2e, #1c1710 70%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 235, 200, 0.18);
+  cursor: pointer;
+}
+
+.knobCap {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transition: transform 300ms var(--ease-out, ease-out);
+}
+
+.knobCap::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: #e0a458;
+  transform-origin: 50% 30px;
+  transform: rotate(90deg);
+}
+
+.lamps {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lamp {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #d6d0c4;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lamp:hover {
+  background: rgba(255, 235, 200, 0.05);
+}
+
+.lamp[aria-pressed="true"] {
+  border-color: #5a4a30;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.bulb {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #2a2418;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.lamp[data-status="disponible"] .bulb {
+  background: #e0a458;
+  box-shadow: 0 0 10px 2px rgba(224, 164, 88, 0.6);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+.lamp[data-status="abierta"] .bulb {
+  background: #8fd19e;
+  box-shadow: 0 0 10px 2px rgba(143, 209, 158, 0.5);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.lampText {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.75rem;
+  align-items: baseline;
+  min-width: 0;
+  flex: 1;
+}
+
+.lampNum {
+  grid-column: 1;
+  color: #a39a85;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lampTitle {
+  grid-column: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.08em;
+}
+
+.lampState {
+  grid-column: 2;
+  color: #a39a85;
+  font-size: 0.75rem;
+}
+
+.lamp[data-status="abierta"] .lampTitle,
+.lamp[data-status="abierta"] .lampState {
+  color: #8fd19e;
+}
+
+.lamp[data-status="disponible"] .lampState {
+  color: #e0a458;
+}
+
+/* Pantalla */
+.screen {
+  scroll-margin-top: 5rem;
+  min-height: 12rem;
+  padding: 1rem;
+  border: 1px solid #0a0805;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 1px, transparent 1px 3px),
+    #0b0b09;
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.8);
+  overflow-wrap: anywhere;
+}
+
+.line {
+  margin: 0;
+  color: #cfcfcf;
+}
+
+.stack {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  color: #a39a85;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.complete {
+  margin: 0 0 1rem;
+  color: #8fd19e;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.retry {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid #e0a458;
+  border-radius: 4px;
+  background: transparent;
+  color: #e0a458;
+  font: inherit;
+  cursor: pointer;
+}
+
+.retry:hover {
+  background: #2a2113;
+}
+
+/* Señal abierta */
+.openSignal {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.openTitle {
+  margin: 0;
+  color: #8fd19e;
+  font-family: inherit;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 12px rgba(143, 209, 158, 0.3);
+}
+
+.openTitle:focus-visible {
+  outline: 2px solid #e0a458;
+  outline-offset: 4px;
+}
+
+.openNote {
+  margin: 0;
+  color: #d6d0c4;
+  line-height: 1.7;
+  max-width: 60ch;
+}
+
+.audio {
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+}
+
+.openSignal[data-reveal="true"] {
+  animation: settle 900ms steps(12) 1;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0.35;
+    filter: contrast(1.6) brightness(1.4);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.knob:focus-visible,
+.lamp:focus-visible,
+.retry:focus-visible {
+  outline: 2px solid #e0a458;
+  outline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .knob {
+    justify-self: center;
+  }
+
+  .lampText {
+    grid-template-columns: 1fr;
+  }
+
+  .lampNum,
+  .lampTitle,
+  .lampState {
+    grid-column: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .needle,
+  .knobCap {
+    transition: none;
+  }
+
+  .lamp[data-status="disponible"] .bulb,
+  .openSignal[data-reveal="true"] {
+    animation: none;
+  }
+}

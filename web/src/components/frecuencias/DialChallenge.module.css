@@ -1,0 +1,121 @@
+/* Perillas de radio sobre carcasa oscura: escala grabada y mando moleteado */
+.panel {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1rem 0.75rem;
+  border: 1px solid #3a3022;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #14110b, #0d0b08);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.knob {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.label {
+  color: #9a8f78;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.fineRow {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.fineValue {
+  margin: 0;
+  color: #9a8f78;
+  font-size: 0.8125rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.scale {
+  display: flex;
+  justify-content: space-between;
+  color: #7a6a4c;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.range {
+  --ticks: 20;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #7a6a4c 0 1px,
+      transparent 1px calc((100% - 22px) / var(--ticks))
+    )
+    11px 4px / calc(100% - 22px) 10px no-repeat,
+    transparent;
+  cursor: pointer;
+}
+
+.coarse {
+  --ticks: 20;
+}
+
+.fine {
+  --ticks: 30;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 6px;
+  margin-top: 14px;
+  border: 1px solid #3a3022;
+  border-radius: 3px;
+  background: #0d0b08;
+}
+
+.range::-moz-range-track {
+  height: 6px;
+  border: 1px solid #3a3022;
+  border-radius: 3px;
+  background: #0d0b08;
+}
+
+.range::-webkit-slider-thumb {
+  width: 24px;
+  height: 36px;
+  margin-top: -16px;
+  appearance: none;
+  border: 1px solid #1a1308;
+  border-radius: 6px;
+  background:
+    linear-gradient(#e0a458, #e0a458) center / 2px 70% no-repeat,
+    repeating-linear-gradient(90deg, #b9ad94 0 2px, #8c8270 2px 4px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.range::-moz-range-thumb {
+  width: 24px;
+  height: 36px;
+  border: 1px solid #1a1308;
+  border-radius: 6px;
+  background:
+    linear-gradient(#e0a458, #e0a458) center / 2px 70% no-repeat,
+    repeating-linear-gradient(90deg, #b9ad94 0 2px, #8c8270 2px 4px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.range:focus-visible {
+  outline: 2px solid #e0a458;
+  outline-offset: 3px;
+}
+
+@media (max-width: 420px) {
+  .panel {
+    padding: 0.75rem 0.5rem;
+  }
+}
