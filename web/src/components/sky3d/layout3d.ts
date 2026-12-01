@@ -429,9 +429,10 @@ export function layoutSkyMap(input: SkyMapInput): SkyMapData {
   const gaps = ARM_ORDER.filter((id) => armIds.has(id)).map((id) => ARM_ANGLES[id]).sort((a, b) => a - b);
   const slotAngles = gaps.map((a, i) => (a + (gaps[(i + 1) % gaps.length] + (i + 1 === gaps.length ? Math.PI * 2 : 0))) / 2);
   const nebulas: MapNebula[] = (input.nebulas ?? []).map((n, i) => {
-    const slot = slotAngles.length ? slotAngles[i % slotAngles.length] : 0;
+    // La primera va al fondo de la vista inicial (hueco entre noba y Jabi): ahí no tapa ningún brazo
+    const slot = slotAngles.length ? slotAngles[(i + 1) % slotAngles.length] : 0;
     const r = diskRadius * 0.85 + Math.floor(i / Math.max(1, slotAngles.length)) * 3.2;
-    const p = armPoint(slot, r, 3.4 + (i % 2) * 0.8);
+    const p = armPoint(slot, r, 4.6 + (i % 2) * 0.8);
     return {
       id: n.id,
       position: vec(p),
