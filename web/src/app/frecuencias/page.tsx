@@ -1,17 +1,20 @@
-import { Spoilers } from "@/components/spoilers/Spoilers";
+import { Suspense } from "react";
+import { Radio } from "@/components/frecuencias/Radio";
 import styles from "./page.module.css";
 
 export const metadata = {
   title: "frecuencias",
-  // Contenido oculto: no se lista ni se indexa, y nada del sitio enlaza a él todavía
+  // Contenido oculto: no se lista ni se indexa
   robots: { index: false, follow: false },
 };
 
-/** Página oculta con los audios adelanto. Falta decidir cómo se llega a ella (ver docs/BRIEF-MAPA-Y-SPOILERS.md) */
-export default function SpoilersPage() {
+/** NOBA 40.6 FM: el radio del libro nuevo. La página es estática; el estado se pide desde el cliente */
+export default function FrecuenciasPage() {
   return (
     <div className={styles.page}>
-      <Spoilers />
+      <Suspense fallback={<p className={styles.loading}>Buscando la estación…</p>}>
+        <Radio />
+      </Suspense>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Terminal } from "@/components/frecuencias-acceso/Terminal";
 import { EraTheme } from "@/components/theme/EraTheme";
 import { getEra } from "@/content";
 import { superlibro, type SuperlibroBlock, type SuperlibroChapter } from "@/content/superlibro2";
@@ -32,6 +33,10 @@ function Block({ block }: { block: SuperlibroBlock }) {
 export default function Superlibro2Page() {
   const era = getEra("era-2");
   if (!era) throw new Error("Falta la era era-2 en @/content");
+  const chapters = superlibro.chapters.map((chapter) => ({
+    file: fileName(chapter),
+    href: `#cap-${chapter.number}`,
+  }));
 
   return (
     <EraTheme era={era}>
@@ -57,6 +62,11 @@ export default function Superlibro2Page() {
                 </li>
               ))}
             </ul>
+            <p className={styles.out}>
+              <a href="#terminal" className={styles.back}>
+                Esta terminal escucha. Baja al final y escribe ayuda.
+              </a>
+            </p>
 
             {superlibro.chapters.map((chapter) => (
               <section key={chapter.number} className={styles.chapter} aria-labelledby={`cap-${chapter.number}`}>
@@ -70,15 +80,14 @@ export default function Superlibro2Page() {
               </section>
             ))}
 
-            <p className={styles.cmd}>
-              <span className={styles.prompt}>$</span> <span className={styles.cursor} aria-hidden="true" />
-            </p>
-            <p className={styles.out}>Fin del vistazo. El resto sigue en la nube.</p>
+            <p className={styles.endNote}>Fin del vistazo. El resto sigue en la nube.</p>
             <p className={styles.out}>
               <Link href="/" className={styles.back}>
                 ← volver al cielo
               </Link>
             </p>
+
+            <Terminal chapters={chapters} />
           </div>
         </article>
       </div>

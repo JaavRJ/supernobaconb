@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
+import { Pilot } from "@/components/frecuencias-acceso/Pilot";
 import { site } from "@/content/site";
 import { content } from "@/lib/content";
 import styles from "./SiteFooter.module.css";
@@ -107,7 +108,12 @@ export async function SiteFooter() {
             </a>
           </li>
         </ul>
-        <p className={styles.copy}>© 2026 SUPERNOBA</p>
+        <div className={styles.legal}>
+          <p className={styles.copy}>© 2026 SUPERNOBA</p>
+          <Suspense fallback={<span className={styles.pilotSlot} aria-hidden="true" />}>
+            <Pilot />
+          </Suspense>
+        </div>
       </div>
     </footer>
   );

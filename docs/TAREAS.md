@@ -50,7 +50,7 @@ Los agentes están definidos en [`.claude/agents/worker.md`](../.claude/agents/w
 | 5 — Admin ampliado | ✅ Hecha | 12 / 12 + 4 correcciones (F5-C1 a F5-C4) |
 | 6 — Publicación | 🔨 En curso | 4 / 5 |
 | Ajustes del lector tras pruebas del artista | ✅ Hecha | 3 / 3 |
-| Aniversario de BDUEM (1 dic 2026) | 🔨 En curso | 5 / 7 (mapa 3D y acceso a los audios, por decidir) |
+| Aniversario de BDUEM (1 dic 2026) | 🔨 En curso | 9 / 10 (falta el mapa 3D; la radio necesita `FRECUENCIAS_SECRET` en Vercel) |
 
 ---
 
@@ -890,8 +890,16 @@ Pedido del artista el 2026-11-29: mostrar lo que viene. El detalle de lo que que
 | AN-03 | Somos Hunder como proyecto de Jabi (obra `somoshunder` y su ficha) | Orquestador | — | ✅ (falta importarla en Firestore) |
 | AN-04 | Audios adelanto en MP3: Brillo completa y 4 fragmentos de 30 s, en `/frecuencias` (oculta, `noindex`) | Orquestador | — | ✅ |
 | AN-05 | Quitar lo que se veía de más: estrellas de avances en el mapa y sección en Música | Orquestador | — | ✅ |
-| AN-06 | Acceso oculto a `/frecuencias` (clic o gesto no obvio; hoy nada la enlaza) | Opus | AN-04 | ⬜ |
+| AN-06 | Acceso oculto a `/frecuencias`: piloto del footer (3 clics) y terminal de superlibro 2 | Opus | AN-04 | ✅ |
+| AN-08 | Servidor de `/frecuencias`: audios cifrados, validación y cookie firmada | Worker | AN-04 | ✅ |
+| AN-09 | Radio NOBA 40.6 FM y sus cinco retos (dial, fecha, trivia, cápsulas, casete) | Worker | AN-08 | ✅ |
+| AN-10 | Terminal usable en `/superlibro2` y piloto en el footer | Worker | AN-08 | ✅ |
 | AN-07 | Mapa estelar en 3D, al estilo de los mapas de galaxia de los videojuegos de Star Wars (el actual es un SVG 2D que el artista considera mal construido) | Opus | — | ⬜ |
+
+**Terminado cuando (AN-08 a AN-10)**
+- AN-08: sin cookie válida ningún audio ni pieza se entrega; una cookie alterada cuenta como vacía; las respuestas mal formadas dan 400 y un reto bloqueado, 403; el audio admite Range; las respuestas nunca llegan al cliente; sin `FRECUENCIAS_SECRET` responde 503.
+- AN-09: el reto 1 abre 2, 3 y 4; los cuatro abren el 5; pista tras dos fallos; el progreso sigue al recargar; usable con teclado, lector de pantalla y a 375 px; nada suena antes de un gesto; `?senal=senal-N` abre esa señal.
+- AN-10: el piloto se nota en todo el sitio y tres clics llevan a `/frecuencias`; la terminal acepta `ls`, `cat`, `sintonizar` y `40.6`, y abrir un `.sig` lleva a su reto.
 
 **Decisiones**
 - El libro se llama "superlibro 2" solo como nombre clave; el título real está por decidir. El audio `08_05_26` no tiene nombre y se muestra con el del archivo.
@@ -1088,3 +1096,6 @@ Se detalla al empezar (2026-11-27). Despliegue en **Vercel** (decidido con el ar
 | 2026-11-28 | F5 | Tablero al día: F5-08 y F5-09 se terminaron dentro de F5-C4a y F5-C4b; F5-12 ya está en `main`. Fase 5: 12 / 12. |
 | 2026-11-28 | — | El pase de diseño con materiales reales será un día entero con el artista. Se agregan PM-01 a PM-05 con los pendientes menores del admin. |
 | 2026-11-29 | AN-01 a AN-05 | Aniversario de BDUEM: vistazo del Acto I en `/superlibro2` (caps. 1 a 4, estética de terminal) enlazado desde la nebulosa; Somos Hunder en Jabi; cinco audios en MP3 en `/frecuencias` (los fragmentos se rehicieron sin fundidos y de 30 s porque el fundido dejaba el final mudo). Se quitaron del mapa y de Música las estrellas y la sección de avances. Pendiente: AN-06 y AN-07, con el brief para Opus. |
+| 2026-11-29 | AN-06, AN-08 a AN-10 | Radio NOBA 40.6 FM con cinco retos (la constelación se cambió por un casete roto), piloto y terminal. Audios cifrados en `web/private/frecuencias` porque el repo es público. Reviewer: trampa de Tab y revelado repetido, corregidos. Build, API y recorrido completo a 375 px probados. Falta `FRECUENCIAS_SECRET` en Vercel. 👀 |
+| 2026-11-29 | AN-09b y AN-09c | Pedido del artista: dial solo de oído con perilla fina (40.637 ±0.004, sin barra de cercanía) y casete sin audio, con ocho tramos de onda real para arrastrar. Reviewer: aprobada; sus detalles se aplicaron. Falta que el artista elija las preguntas de la trivia. 👀 |
+| 2026-12-01 | AN-09 | Trivia con las seis preguntas que eligió el artista, sin decir el origen ni cuántas van bien; cinta horizontal con la onda de 4 ms. El artista pidió publicar; la radio sale "fuera del aire" hasta que ponga `FRECUENCIAS_SECRET` en Vercel. ✅ |

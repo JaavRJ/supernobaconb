@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
   // El PDF de cada parte lee sus fuentes del disco en el servidor
   outputFileTracingIncludes: {
     "/libros/[libro]/leer/[parte]/pdf": ["./src/lib/book/fonts/**"],
+    // Audios cifrados de /frecuencias: se leen del disco con fs
+    "/api/frecuencias/audio/[id]": ["./private/frecuencias/senal-*.bin"],
+    "/api/frecuencias/pieza/[pieza]": ["./private/frecuencias/pieza-*.bin"],
   },
   cacheComponents: true,
   partialPrefetching: true,
