@@ -3,6 +3,8 @@ import { HeroMotion } from "@/components/home/HeroMotion";
 import { LatestRelease } from "@/components/home/LatestRelease";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Sky } from "@/components/sky/Sky";
+import { getSkyMapData } from "@/components/sky3d/data";
+import { SkyMap3D } from "@/components/sky3d/SkyMap3D";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { personSchema } from "@/lib/seo/schema";
@@ -14,6 +16,16 @@ export const metadata = pageMetadata({
   description: site.description,
   path: "/",
 });
+
+/** Mapa de la portada: el 2D viene del servidor y el 3D lo reemplaza en el navegador si puede */
+async function SkyMapSection() {
+  const data = await getSkyMapData();
+  return (
+    <SkyMap3D data={data}>
+      <Sky />
+    </SkyMap3D>
+  );
+}
 
 export default function Home() {
   return (
@@ -30,7 +42,7 @@ export default function Home() {
       </section>
       <section id="cielo" className={styles.sky}>
         <h2 className={styles.visuallyHidden}>El cielo</h2>
-        <Sky />
+        <SkyMapSection />
       </section>
     </>
   );

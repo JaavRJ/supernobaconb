@@ -11,6 +11,8 @@
 4. Quiere que lo nuevo "salga en el mapa estelar", pero **como contenido oculto**: hay que hacer algo, o dar clic en algo no obvio, para acceder. No debe verse como estrellas normales ni como una sección que ocupa espacio en Música.
 5. El mapa actual le parece **"horriblemente mal construido"**. Lo quería **3D, como los mapas de galaxia de los videojuegos de Star Wars** (referencias en `docs/referencias-mapa/`).
 
+> **2026-11-30:** la decisión 3 (mapa 3D) quedó aceptada por el artista; el detalle está en [TAREAS.md](TAREAS.md), AN-07. La decisión 1 (acceso a los audios) sigue aparte, en AN-06.
+
 ## Qué ya está hecho
 
 | Pieza | Dónde | Estado |

@@ -96,6 +96,8 @@ En la página de cada obra aparece una sección *"Conectado con"* con sus hilos.
 ### El cielo (base neutra y navegación)
 La portada es un **mapa del cielo** con las tres constelaciones.
 
+> Decisión del artista, 2026-11-30: el mapa pasa a 3D ("el astrolabio"): BDUEM al centro, un brazo por constelación y la distancia como tiempo. Detalle en [TAREAS.md](TAREAS.md), AN-07. El mapa 2D queda de respaldo.
+
 - **Líneas de constelación**: unen las obras de un mismo ámbito, en orden cronológico.
 - **Hilos**: líneas distintas (por ejemplo, punteadas o de luz) que cruzan entre constelaciones.
 - ~~**Vista por era** y **línea de tiempo**~~: descartadas (decisión del artista, 2026-10-25). Las eras **no se nombran ni se presentan como tales** en el sitio: quedan implícitas por cómo está acomodado el mapa y por la estética de cada obra. El concepto se queda en los datos para elegir el tema visual de cada obra.
