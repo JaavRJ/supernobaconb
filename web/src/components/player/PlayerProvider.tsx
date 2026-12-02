@@ -80,7 +80,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       return;
     }
     attachedRef.current = true;
-    const detach = attachProtectedAudio(audio, source, { onError: () => handleErrorRef.current() });
+    const detach = attachProtectedAudio(audio, source, { autoplay: true, onError: () => handleErrorRef.current() });
     audio.play().catch(() => {
       // El navegador puede bloquear la reproducción; los eventos "play"/"pause" mantienen el estado
     });

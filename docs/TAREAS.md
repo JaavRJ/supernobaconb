@@ -50,7 +50,7 @@ Los agentes están definidos en [`.claude/agents/worker.md`](../.claude/agents/w
 | 5 — Admin ampliado | ✅ Hecha | 12 / 12 + 4 correcciones (F5-C1 a F5-C4) |
 | 6 — Publicación | 🔨 En curso | 4 / 5 |
 | Ajustes del lector tras pruebas del artista | ✅ Hecha | 3 / 3 |
-| Aniversario de BDUEM (1 dic 2026) | 🔨 En curso | 9 / 10 (falta el mapa 3D; la radio necesita `FRECUENCIAS_SECRET` en Vercel) |
+| Aniversario de BDUEM (1 dic 2026) | 🔨 En curso | 9 / 10 (falta el mapa 3D; `FRECUENCIAS_SECRET` ya está en Vercel) |
 
 ---
 
@@ -1113,4 +1113,4 @@ Se detalla al empezar (2026-11-27). Despliegue en **Vercel** (decidido con el ar
 | 2026-11-29 | AN-06, AN-08 a AN-10 | Radio NOBA 40.6 FM con cinco retos (la constelación se cambió por un casete roto), piloto y terminal. Audios cifrados en `web/private/frecuencias` porque el repo es público. Reviewer: trampa de Tab y revelado repetido, corregidos. Build, API y recorrido completo a 375 px probados. Falta `FRECUENCIAS_SECRET` en Vercel. 👀 |
 | 2026-11-29 | AN-09b y AN-09c | Pedido del artista: dial solo de oído con perilla fina (40.637 ±0.004, sin barra de cercanía) y casete sin audio, con ocho tramos de onda real para arrastrar. Reviewer: aprobada; sus detalles se aplicaron. Falta que el artista elija las preguntas de la trivia. 👀 |
 | 2026-12-01 | AN-09 | Trivia con las seis preguntas que eligió el artista, sin decir el origen ni cuántas van bien; cinta horizontal con la onda de 4 ms. El artista pidió publicar; la radio sale "fuera del aire" hasta que ponga `FRECUENCIAS_SECRET` en Vercel. ✅ |
-| 2026-12-02 | AP-01 a AP-03 | Audio protegido: MP3 fuera de `public/` y cifrados en `private/audio/`; permiso sellado que caduca y trozos cifrados que el cliente arma en un MediaSource; la radio usa lo mismo. Workers (Sonnet) en paralelo con contrato del orquestador. Orquestador verificó en el navegador: suenan las tres canciones y la señal 1, adelantar y pasar de pista funcionan, `src` es `blob:`, los MP3 y la ruta vieja dan 404. Pendiente: `FRECUENCIAS_SECRET` en Vercel (sin él tampoco suenan las canciones) y probar en iPhone. ✅ |
+| 2026-12-02 | AP-01 a AP-03 | Audio protegido: MP3 fuera de `public/` y cifrados en `private/audio/`; permiso sellado que caduca y trozos cifrados que el cliente arma en un MediaSource; la radio usa lo mismo. Workers (Sonnet) en paralelo con contrato del orquestador. Orquestador verificó en el navegador: suenan las tres canciones y la señal 1, adelantar y pasar de pista funcionan, `src` es `blob:`, los MP3 y la ruta vieja dan 404. `FRECUENCIAS_SECRET` ya está en Vercel (lo confirmó el artista el 2026-12-02); sin él tampoco sonarían las canciones. ✅ |

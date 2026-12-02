@@ -19,6 +19,8 @@ const QUOTA_WAIT_MS = 1000;
 
 export interface AttachOptions {
   signal?: AbortSignal;
+  /** Solo para el respaldo sin MSE: reproduce en cuanto el audio esté armado */
+  autoplay?: boolean;
   /** Se llama una vez si algo falla (permiso, red, descifrado, formato). No se llama tras la limpieza. */
   onError?: (error: Error) => void;
 }
@@ -159,19 +161,28 @@ export function attachProtectedAudio(audio: HTMLAudioElement, source: AudioSourc
   };
 
   /** Respaldo menos protegido (sin MSE con audio/mpeg): el MP3 completo queda en un Blob en memoria */
-  async function playWithBlob(session: Session) {
+  async function playWithBlob() {
+    const session = await openSession(source, signal);
     const read = makeChunkReader(source, session, signal);
     const parts: ArrayBuffer[] = [];
     for (let i = 0; i < session.chunks; i++) parts.push(await read(i));
     if (signal.aborted) return;
+    const wasPlaying = !audio.paused;
     setUrl(URL.createObjectURL(new Blob(parts, { type: MIME })));
+    // Si ya se había pedido reproducir sin fuente, se retoma ahora que la hay
+    if (opts.autoplay || wasPlaying) audio.play().catch(() => {});
   }
 
-  async function playWithMediaSource(session: Session, Ctor: MediaSourceCtor) {
+  /**
+   * El blob: se asigna al <audio> en el mismo turno en que se llama (dentro del gesto del usuario), antes de
+   * pedir el permiso: iOS Safari bloquea `play()` si la fuente llega después de una espera de red.
+   */
+  async function playWithMediaSource(Ctor: MediaSourceCtor) {
     const ms = new Ctor();
     mediaSource = ms;
+    const opened = new Promise<void>((resolve) => ms.addEventListener("sourceopen", () => resolve(), { once: true }));
     setUrl(URL.createObjectURL(ms));
-    await new Promise<void>((resolve) => ms.addEventListener("sourceopen", () => resolve(), { once: true }));
+    const [session] = await Promise.all([openSession(source, signal), opened]);
     if (signal.aborted) return;
 
     const sb = ms.addSourceBuffer(MIME);
@@ -194,13 +205,10 @@ export function attachProtectedAudio(audio: HTMLAudioElement, source: AudioSourc
     if (ms.readyState === "open") ms.endOfStream();
   }
 
-  (async () => {
-    const session = await openSession(source, signal);
-    const mse = getMediaSourceCtor();
-    if (!mse) return playWithBlob(session);
-    if (mse.managed) audio.disableRemotePlayback = true;
-    return playWithMediaSource(session, mse.Ctor);
-  })().catch(fail);
+  const mse = getMediaSourceCtor();
+  // ManagedMediaSource (iOS) no abre si la reproducción remota (AirPlay) sigue permitida al asignar la fuente
+  if (mse?.managed) audio.disableRemotePlayback = true;
+  (mse ? playWithMediaSource(mse.Ctor) : playWithBlob()).catch(fail);
 
   return () => {
     controller.abort();
