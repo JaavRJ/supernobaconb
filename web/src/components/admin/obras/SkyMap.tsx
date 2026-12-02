@@ -131,7 +131,8 @@ export function SkyMap({ work, others, onChange }: SkyMapProps) {
       </p>
       <p className={styles.help}>
         Arrastra la estrella brillante, o enfócala y usa las flechas (con Mayús, pasos grandes). Las otras de su
-        constelación se ven más tenues; las de las demás, apenas.
+        constelación se ven más tenues; las de las demás, apenas. Esta posición solo afecta al mapa 2D (Música,
+        Proceso y el respaldo de la portada); el mapa 3D de la portada acomoda las obras por fecha y brazo.
       </p>
       <div>
         <Button variant="quiet" small disabled={!manual} onClick={() => onChange(undefined)}>
