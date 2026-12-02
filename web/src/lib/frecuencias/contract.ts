@@ -58,8 +58,6 @@ export interface AttemptResult {
 /** Rutas sin basePath: en el cliente pasan por withBasePath */
 export const API = {
   state: "/api/frecuencias",
-  /** MP3 con Range; 403 si la señal no está abierta */
-  audio: (id: StationId) => `/api/frecuencias/audio/${id}`,
   /** Onda de un tramo del casete (WavePiece); 403 si senal-5 está bloqueada */
   piece: (piece: string) => `/api/frecuencias/pieza/${piece}`,
 };

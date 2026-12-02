@@ -1,5 +1,6 @@
 // Solo servidor: importa Firestore y la semilla local completa. Los componentes de cliente reciben los datos por props.
 import { cacheLife, cacheTag } from "next/cache";
+import { toTrackMarker } from "@/lib/audio-protegido/contract";
 import { contentApi, type Content } from "./api";
 import { listCollection } from "./firestore";
 import { parseAboutDoc, parsers } from "./parse";
@@ -76,7 +77,15 @@ export async function getContent(): Promise<ContentSnapshot> {
   };
 }
 
-/** El contenido con sus funciones de consulta; es lo que usan las páginas y componentes de servidor */
+/**
+ * El contenido con sus funciones de consulta; es lo que usan las páginas y componentes de servidor y, por
+ * props, el navegador. Por eso el `audioUrl` de cada canción se cambia por un marcador `pista:<id>`: la URL
+ * real solo la conoce `getContent()` (el servidor de audio, en /api/audio).
+ */
 export async function content(): Promise<Content> {
-  return contentApi(await getContent());
+  const snapshot = await getContent();
+  const tracks = snapshot.tracks.map(({ audioUrl, ...track }) =>
+    audioUrl ? { ...track, audioUrl: toTrackMarker(track.id) } : track,
+  );
+  return contentApi({ ...snapshot, tracks });
 }

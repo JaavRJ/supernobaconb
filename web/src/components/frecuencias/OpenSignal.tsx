@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { withBasePath } from "@/lib/base-path";
-import { API, type StationState } from "@/lib/frecuencias/contract";
+import { attachProtectedAudio } from "@/lib/audio-protegido/client";
+import type { StationState } from "@/lib/frecuencias/contract";
 import { useClaimAudio } from "./useClaimAudio";
 import styles from "./Radio.module.css";
 
@@ -41,11 +41,24 @@ function Scramble({ text, animate }: { text: string; animate: boolean }) {
 /** Señal resuelta: título, nota y el audio. Si acaba de abrirse, revela el título y pone el foco en él */
 export function OpenSignal({ station, reveal }: { station: StationState; reveal: boolean }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const claim = useClaimAudio();
 
   useEffect(() => {
     if (reveal) headingRef.current?.focus();
   }, [reveal]);
+
+  // El audio se arma desde trozos cifrados; el elemento nunca recibe la URL del MP3
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const detach = attachProtectedAudio(audio, { kind: "senal", id: station.id });
+    return () => {
+      detach();
+      audio.removeAttribute("src");
+      audio.load();
+    };
+  }, [station.id]);
 
   return (
     <div className={styles.openSignal} data-reveal={reveal}>
@@ -56,9 +69,12 @@ export function OpenSignal({ station, reveal }: { station: StationState; reveal:
       <audio
         data-radio
         controls
+        // Sin botón de descarga ni menú "Guardar audio como…" en los controles nativos
+        controlsList="nodownload noplaybackrate"
+        onContextMenu={(e) => e.preventDefault()}
         preload="none"
         className={styles.audio}
-        src={withBasePath(API.audio(station.id))}
+        ref={audioRef}
         onPlay={(e) => claim(e.currentTarget)}
       />
     </div>

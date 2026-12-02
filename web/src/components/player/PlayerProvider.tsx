@@ -10,6 +10,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { attachProtectedAudio } from "@/lib/audio-protegido/client";
+import { parseAudioSource } from "@/lib/audio-protegido/contract";
 import { withBasePath } from "@/lib/base-path";
 import type { PlayerTrack } from "@/types/content";
 
@@ -64,13 +66,30 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const currentUrl = currentTrack?.audioUrl;
 
   // Carga y reproduce cada vez que cambia la cola o la posición (acciones del usuario)
+  // El <audio> recibe un blob: de MediaSource, nunca la URL de un MP3 (ver lib/audio-protegido)
+  const handleErrorRef = useRef<() => void>(() => {});
+  // Falso mientras se limpia una pista: los errores del elemento en ese momento no deben saltar de pista
+  const attachedRef = useRef(false);
+
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !currentUrl) return;
-    audio.src = withBasePath(currentUrl);
+    const source = parseAudioSource(currentUrl);
+    if (!source) {
+      handleErrorRef.current();
+      return;
+    }
+    attachedRef.current = true;
+    const detach = attachProtectedAudio(audio, source, { onError: () => handleErrorRef.current() });
     audio.play().catch(() => {
       // El navegador puede bloquear la reproducción; los eventos "play"/"pause" mantienen el estado
     });
+    return () => {
+      attachedRef.current = false;
+      detach();
+      audio.removeAttribute("src");
+      audio.load();
+    };
   }, [queue, index, currentUrl]);
 
   useEffect(() => {
@@ -151,6 +170,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setIsPlaying(false);
     }
   };
+
+  useEffect(() => {
+    handleErrorRef.current = handleError;
+  });
 
   // Media Session: controles del sistema (pantalla de bloqueo, teclas multimedia)
   useEffect(() => {
@@ -233,6 +256,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       <audio
         ref={audioRef}
         preload="metadata"
+        controlsList="nodownload"
+        onContextMenu={(e) => e.preventDefault()}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
@@ -241,7 +266,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           setDuration(Number.isFinite(d) ? d : 0);
         }}
         onEnded={handleEnded}
-        onError={handleError}
+        onError={() => {
+          if (attachedRef.current) handleError();
+        }}
       />
     </PlayerContext.Provider>
   );

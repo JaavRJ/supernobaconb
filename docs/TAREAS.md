@@ -907,6 +907,20 @@ Pedido del artista el 2026-11-29: mostrar lo que viene. El detalle de lo que que
 - Los avances **no** son estrellas visibles del mapa: son contenido oculto al que se llega con un gesto no obvio.
 - Firestore manda sobre la semilla local: para que Somos Hunder salga en producción hay que importarla en Admin → Importar. En Firestore quedaron documentos de prueba (`works/superlibro2` y `works/spoiler-*`, con un tipo que ya no existe): el sitio los ignora y conviene borrarlos desde Admin → Obras.
 
+## Audio protegido (2026-12-02)
+
+Pedido del artista: que ningún audio del sitio se pueda descargar. Grabar lo que suena no se puede impedir; lo que sí: que no exista una dirección pública del MP3 ni un MP3 entero que guardar desde las herramientas del navegador. El contrato entre servidor y cliente está en `web/src/lib/audio-protegido/contract.ts` (lo escribió el orquestador).
+
+| ID | Tarea | Quién | Depende de | Estado |
+|---|---|---|---|---|
+| AP-01 | Servidor: audios fuera de `public/`, cifrados en `private/audio/`; permiso que caduca y trozos cifrados con llave de un solo uso; el navegador solo ve `pista:<id>` | Worker | — | ✅ |
+| AP-02 | Cliente: el reproductor y la radio piden el permiso, descifran los trozos y los arman en un MediaSource | Worker | — | ✅ |
+| AP-03 | Verificación en el navegador y commit | Orquestador | AP-01, AP-02 | ✅ |
+
+**Terminado cuando**
+- AP-01: no queda ningún MP3 en `web/public/`; ni `/audio/*.mp3` ni `/api/frecuencias/audio/*` entregan audio; el HTML y el payload de RSC de las páginas públicas no contienen la URL real de ningún audio; el permiso exige petición del mismo sitio y, para señales, la cookie de progreso; un permiso caducado o alterado da 403.
+- AP-02: las tres canciones y las señales abiertas suenan, avanzan, se pueden adelantar y las controla la pantalla de bloqueo; en la pestaña Red no aparece ningún `audio/mpeg`; el `src` del `<audio>` es un `blob:` de MediaSource.
+
 ## Fases siguientes (se detallan al empezar)
 
 ### Pase de diseño con materiales reales
@@ -1099,3 +1113,4 @@ Se detalla al empezar (2026-11-27). Despliegue en **Vercel** (decidido con el ar
 | 2026-11-29 | AN-06, AN-08 a AN-10 | Radio NOBA 40.6 FM con cinco retos (la constelación se cambió por un casete roto), piloto y terminal. Audios cifrados en `web/private/frecuencias` porque el repo es público. Reviewer: trampa de Tab y revelado repetido, corregidos. Build, API y recorrido completo a 375 px probados. Falta `FRECUENCIAS_SECRET` en Vercel. 👀 |
 | 2026-11-29 | AN-09b y AN-09c | Pedido del artista: dial solo de oído con perilla fina (40.637 ±0.004, sin barra de cercanía) y casete sin audio, con ocho tramos de onda real para arrastrar. Reviewer: aprobada; sus detalles se aplicaron. Falta que el artista elija las preguntas de la trivia. 👀 |
 | 2026-12-01 | AN-09 | Trivia con las seis preguntas que eligió el artista, sin decir el origen ni cuántas van bien; cinta horizontal con la onda de 4 ms. El artista pidió publicar; la radio sale "fuera del aire" hasta que ponga `FRECUENCIAS_SECRET` en Vercel. ✅ |
+| 2026-12-02 | AP-01 a AP-03 | Audio protegido: MP3 fuera de `public/` y cifrados en `private/audio/`; permiso sellado que caduca y trozos cifrados que el cliente arma en un MediaSource; la radio usa lo mismo. Workers (Sonnet) en paralelo con contrato del orquestador. Orquestador verificó en el navegador: suenan las tres canciones y la señal 1, adelantar y pasar de pista funcionan, `src` es `blob:`, los MP3 y la ruta vieja dan 404. Pendiente: `FRECUENCIAS_SECRET` en Vercel (sin él tampoco suenan las canciones) y probar en iPhone. ✅ |
