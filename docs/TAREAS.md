@@ -46,11 +46,11 @@ Los agentes están definidos en [`.claude/agents/worker.md`](../.claude/agents/w
 | 4 — Jabi, videos, tienda y sobre mí | ✅ Hecha | 10 / 10 |
 | Ajustes del artista tras la fase 4 | ✅ Hecha | 14 / 14 |
 | Pase de diseño con materiales reales | ⬜ Pendiente | un día entero con el artista, cuando lleguen los materiales |
-| Pendientes menores del admin | ⬜ Pendiente | 0 / 5 |
+| Pendientes menores del admin | ✅ Hecha | 5 / 5 |
 | 5 — Admin ampliado | ✅ Hecha | 12 / 12 + 4 correcciones (F5-C1 a F5-C4) |
-| 6 — Publicación | 🔨 En curso | 4 / 5 |
+| 6 — Publicación | ✅ Hecha | 5 / 5 |
 | Ajustes del lector tras pruebas del artista | ✅ Hecha | 3 / 3 |
-| Aniversario de BDUEM (1 dic 2026) | 🔨 En curso | 9 / 10 (falta el mapa 3D; `FRECUENCIAS_SECRET` ya está en Vercel) |
+| Aniversario de BDUEM (1 dic 2026) | 🔨 En curso | 9 / 10 (el mapa 3D ya está en `main`; con el visto bueno del artista; falta bajar su costo en Lighthouse móvil y confirmar la fluidez en un celular real) |
 
 ---
 
@@ -887,7 +887,7 @@ Pedido del artista el 2026-11-29: mostrar lo que viene. El detalle de lo que que
 |---|---|---|---|---|
 | AN-01 | Vistazo del Acto I del libro nuevo ("superlibro 2"): caps. 1 a 4, estilo terminal, en `/superlibro2` (oculta, `noindex`) | Orquestador | — | ✅ |
 | AN-02 | La nebulosa de la era 2 lleva a esa página con "Seguir la señal →" (`Era.signalHref`); la era sigue sin nombre | Orquestador | AN-01 | ✅ |
-| AN-03 | Somos Hunder como proyecto de Jabi (obra `somoshunder` y su ficha) | Orquestador | — | ✅ (falta importarla en Firestore) |
+| AN-03 | Somos Hunder como proyecto de Jabi (obra `somoshunder` y su ficha) | Orquestador | — | ✅ (ya importada en Firestore) |
 | AN-04 | Audios adelanto en MP3: Brillo completa y 4 fragmentos de 30 s, en `/frecuencias` (oculta, `noindex`) | Orquestador | — | ✅ |
 | AN-05 | Quitar lo que se veía de más: estrellas de avances en el mapa y sección en Música | Orquestador | — | ✅ |
 | AN-06 | Acceso oculto a `/frecuencias`: piloto del footer (3 clics) y terminal de superlibro 2 | Opus | AN-04 | ✅ |
@@ -981,11 +981,11 @@ Quedaron anotados al cerrar F5-C4a y F5-C4b. Ninguno bloquea la publicación.
 
 | ID | Tarea | Quién | Depende de | Estado |
 |---|---|---|---|---|
-| PM-01 | Mostrar el pie de foto en el sitio | Worker | — | ⬜ |
-| PM-02 | Reordenar los productos de la tienda en el admin | Worker | — | ⬜ |
-| PM-03 | Regenerar solo el kit de prensa en PDF | Worker | — | ⬜ |
-| PM-04 | Ver y limpiar en el admin los textos huérfanos de escritos | Worker | — | ⬜ |
-| PM-05 | Evitar que el id de una entrada del diario choque con el de un proyecto | Worker | — | ⬜ |
+| PM-01 | Mostrar el pie de foto en el sitio | Worker | — | ✅ |
+| PM-02 | Reordenar los productos de la tienda en el admin | Worker | — | ✅ |
+| PM-03 | Regenerar solo el kit de prensa en PDF | Worker | — | ✅ |
+| PM-04 | Ver y limpiar en el admin los textos huérfanos de escritos | Worker | — | ✅ |
+| PM-05 | Evitar que el id de una entrada del diario choque con el de un proyecto | Worker | — | ✅ |
 
 #### PM-01 — Pie de foto en el sitio
 - **Terminado cuando:** el pie que se guarda en `/admin/fotos` se ve debajo de cada foto en la galería pública (y en la vista ampliada, si la hay), sin romper el diseño a 1440 y 390 px; las fotos sin pie se ven igual que hoy.
@@ -1014,7 +1014,7 @@ Se detalla al empezar (2026-11-27). Despliegue en **Vercel** (decidido con el ar
 | F6-02 | Auditoría de accesibilidad y rendimiento, y correcciones | Orquestador + Worker | F6-01 | ✅ |
 | F6-03 | Proyecto en Vercel: raíz `web/`, variables y dominios autorizados en Firebase Auth | Artista + Orquestador | — | ✅ |
 | F6-04 | Verificación en el despliegue de Vercel | Orquestador | F6-01, F6-02, F6-03 | ✅ |
-| F6-05 | Cambio de dominio y retiro del sitio viejo | Artista + Orquestador | F6-04 | ⬜ |
+| F6-05 | Cambio de dominio y retiro del sitio viejo | Artista + Orquestador | F6-04 | ✅ |
 
 #### F6-01 — Vistas previas al compartir y ajustes para Google
 - **Terminado cuando:**
@@ -1165,3 +1165,7 @@ Se detalla al empezar (2026-11-27). Despliegue en **Vercel** (decidido con el ar
 | 2026-11-29 | AN-09b y AN-09c | Pedido del artista: dial solo de oído con perilla fina (40.637 ±0.004, sin barra de cercanía) y casete sin audio, con ocho tramos de onda real para arrastrar. Reviewer: aprobada; sus detalles se aplicaron. Falta que el artista elija las preguntas de la trivia. 👀 |
 | 2026-12-01 | AN-09 | Trivia con las seis preguntas que eligió el artista, sin decir el origen ni cuántas van bien; cinta horizontal con la onda de 4 ms. El artista pidió publicar; la radio sale "fuera del aire" hasta que ponga `FRECUENCIAS_SECRET` en Vercel. ✅ |
 | 2026-12-02 | AP-01 a AP-03 | Audio protegido: MP3 fuera de `public/` y cifrados en `private/audio/`; permiso sellado que caduca y trozos cifrados que el cliente arma en un MediaSource; la radio usa lo mismo. Workers (Sonnet) en paralelo con contrato del orquestador. Orquestador verificó en el navegador: suenan las tres canciones y la señal 1, adelantar y pasar de pista funcionan, `src` es `blob:`, los MP3 y la ruta vieja dan 404. `FRECUENCIAS_SECRET` ya está en Vercel (lo confirmó el artista el 2026-12-02); sin él tampoco sonarían las canciones. ✅ |
+| 2026-12-22 | PM-01 a PM-05 | Orquestador. Pie de foto en el margen de la polaroid (galería, Sobre mí y visor). Productos con ↑ ↓ y guardado en lote (`useReorder`, compartido con Fotos). Kit de prensa en PDF generado con los datos del sitio en `/prensa/…` (mismos enlaces; se quitaron los PDF fijos, que aún apuntaban a `supernobaconb.web.app`), con `sharp` como dependencia directa; el ZIP de fotos sigue a mano. Literatura avisa de los textos sin estrella y deja recrearla o borrarlos. El diario y los proyectos comprueban que su id no choque y proponen otro. Tipos, lint y build limpios; probado en el navegador con datos en memoria. Falta probarlo con la sesión de admin (guardar el orden en Firestore). ✅ |
+| 2026-12-23 | F6-05 | El artista decidió que el sitio viejo redirija. Firebase Hosting (`supernobaconb.web.app`) responde 301 hacia `somoshunder.com/@supernoba`: `/parte1…4` a su lectura, `/BDUEMP1.pdf` al PDF de la Parte 1, los puzzles y `/admin` a su lugar, y lo demás a la portada. Probado en un canal temporal y en vivo; `/__/auth/handler` (inicio de sesión con Google) sigue en 200. Las reglas están en `firebase.json`, que git ignora. El emulador de Hosting en Windows no aplica redirecciones: probar en un canal. ✅ |
+| 2026-12-23 | AN-07 | Visto bueno del artista ("se ve bien"). Lighthouse móvil en producción: accesibilidad, buenas prácticas y SEO 100, CLS 0, LCP 2.0 a 2.2 s. Rendimiento: 74, 74 y 70 con 3D contra 95, 70 y 99 sin WebGL (mapa 2D); no cumple la meta de bajar como mucho 3 puntos. Lo que pesa es el bloqueo del hilo principal al arrancar la escena; la medición es sin tarjeta gráfica, así que exagera. 👀 |
+| 2026-12-23 | AN-07e | Pedido del artista: optimizar el arranque del mapa. El 3D espera a que la página cargue y haya un rato libre, y se arma en tareas cortas (`sky3d/pause.ts`): interfaz, núcleo de three, renderizador, contexto, capas de la galaxia, shaders e imágenes. Los shaders se compilan sin esperarlos y nada se anima hasta tener todo listo; `createSkyScene` ahora es asíncrona y se puede abortar. Lighthouse móvil local alternado, rendimiento: antes 79, 77, 63, 78 y 55; ahora 91, 89 y 92; sin WebGL 93, 93 y 93: **cumple la meta** de 3 puntos en la mediana. Bloqueo (TBT) de 562–6904 ms a 175–233 ms; accesibilidad 100, CLS 0; el 3D pesa 143 KB en gzip. En navegador: 1440 y 390 px, ficha, Escape, arrastre, flechas, movimiento reducido, sin WebGL, contexto perdido e ir y volver entre páginas, sin errores; 60 cuadros por segundo en escritorio. Sin contexto de prueba, un equipo sin WebGL descarga el 3D antes de quedarse con el 2D. Falta: publicarlo y probarlo en un celular real. 👀 |

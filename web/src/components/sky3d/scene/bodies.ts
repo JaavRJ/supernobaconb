@@ -134,8 +134,9 @@ export function createBodies(data: SkyMapData, glow: Texture, dottedRing: Textur
       body.boost = { selected: 1.12, hover: 1.06 };
       body.size = height * 0.5;
       addPiece(body, halo(glow, center ? WARM : 0xffffff, glowOpacity), glowSize, glowSize, glowOpacity);
-      // La imagen llega después; mientras tanto (o si falla) queda solo el halo
-      const material = new SpriteMaterial({ color: 0xffffff, opacity: 1, ...ADDITIVE });
+      // La imagen llega después; mientras tanto (o si falla) queda solo el halo. El mapa provisional no se ve:
+      // evita compilar un shader sin textura que luego no se usa
+      const material = new SpriteMaterial({ map: glow, color: 0xffffff, opacity: 1, ...ADDITIVE });
       const piece = addPiece(body, material, height * 0.92, height, 1);
       piece.sprite.visible = false;
       wait(STAR_IMAGE, { material, piece, height, nebula: false });

@@ -79,43 +79,41 @@ export function SkyMapView({ data, createScene, onReady, onFail }: SkyMapViewPro
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const state = { alive: true };
+    const abort = new AbortController();
     let handle: SceneHandle | null = null;
-    const fail = () => {
-      if (!state.alive) return;
-      state.alive = false;
+    const stop = () => {
+      abort.abort();
       handleRef.current = null;
       handle?.dispose();
       handle = null;
+    };
+    const fail = () => {
+      if (abort.signal.aborted) return;
+      stop();
       reportFail();
     };
-    try {
-      handle = createScene(canvas, data, {
-        reducedMotion: window.matchMedia(REDUCED_QUERY).matches,
-        onFrame: (frame) => labelsRef.current?.update(frame),
-        onReady: () => {
-          if (state.alive) reportReady();
-        },
-        onLost: fail,
-      });
-    } catch {
-      fail();
-      return;
-    }
-    if (!state.alive) {
-      // El contexto se perdió antes de que createScene regresara
-      handle.dispose();
-      return;
-    }
-    handleRef.current = handle;
-    handle.setView(viewRef.current);
-    handle.setInsets(insetsRef.current);
-    return () => {
-      state.alive = false;
-      handleRef.current = null;
-      handle?.dispose();
-      handle = null;
-    };
+    createScene(canvas, data, {
+      signal: abort.signal,
+      reducedMotion: window.matchMedia(REDUCED_QUERY).matches,
+      onFrame: (frame) => labelsRef.current?.update(frame),
+      onReady: () => {
+        if (!abort.signal.aborted) reportReady();
+      },
+      onLost: fail,
+    }).then((created) => {
+      if (abort.signal.aborted) {
+        created?.dispose();
+        return;
+      }
+      if (!created) return;
+      handle = created;
+      handleRef.current = created;
+      // Lo que haya cambiado mientras la escena se armaba
+      created.setReducedMotion(window.matchMedia(REDUCED_QUERY).matches);
+      created.setView(viewRef.current);
+      created.setInsets(insetsRef.current);
+    }, fail);
+    return stop;
   }, [createScene, data]);
 
   // Movimiento reducido en vivo

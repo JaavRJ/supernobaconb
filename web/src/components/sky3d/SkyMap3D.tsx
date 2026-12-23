@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import type { CreateSkyScene } from "./contract";
 import type { SkyMapData } from "./layout3d";
+import { pause } from "./pause";
 import styles from "./SkyMap3D.module.css";
 
 interface SkyMap3DProps {
@@ -26,17 +27,18 @@ interface Loaded {
 /** Con cuánta anticipación (px) se empieza a descargar el 3D antes de que el mapa entre en pantalla */
 const PRELOAD_MARGIN = "400px";
 
-/** WebGL2 disponible, sin dejar vivo el contexto de prueba */
-function hasWebGL2(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    const gl = canvas.getContext("webgl2");
-    if (!gl) return false;
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return true;
-  } catch {
-    return false;
+/** El navegador conoce WebGL2. No se crea un contexto de prueba (cuesta): si al montar no se puede, la vista cede al 2D */
+function knowsWebGL2(): boolean {
+  return typeof WebGL2RenderingContext !== "undefined";
+}
+
+/** Espera a que la página termine de cargar y el navegador tenga un rato libre */
+async function whenIdle(): Promise<void> {
+  if (document.readyState !== "complete") {
+    await new Promise<void>((resolve) => window.addEventListener("load", () => resolve(), { once: true }));
   }
+  if (typeof requestIdleCallback === "undefined") return pause(200);
+  await new Promise<void>((resolve) => requestIdleCallback(() => resolve(), { timeout: 2000 }));
 }
 
 function saveDataOn(): boolean {
@@ -70,25 +72,33 @@ export function SkyMap3D({ data, children }: SkyMap3DProps) {
     let cancelled = false;
     let observer: IntersectionObserver | null = null;
 
-    const load = () => {
-      if (!hasWebGL2()) return;
-      Promise.all([import("./SkyMapView"), import("./scene")])
-        .then(([view, scene]) => {
-          if (!cancelled) setLoaded({ View: view.SkyMapView, createScene: scene.createSkyScene });
-        })
-        .catch(() => {
-          if (!cancelled) setFailed(true);
-        });
+    // Cada paso va en su propia tarea para no trabar la página mientras arranca
+    const load = async () => {
+      if (!knowsWebGL2()) return;
+      try {
+        await whenIdle();
+        if (cancelled) return;
+        const view = await import("./SkyMapView");
+        await pause();
+        // Primero el núcleo de three (lo único que usa `helpers`) y luego el renderizador: dos tareas en vez de una
+        await import("./scene/helpers");
+        await pause();
+        const scene = await import("./scene");
+        await pause();
+        if (!cancelled) setLoaded({ View: view.SkyMapView, createScene: scene.createSkyScene });
+      } catch {
+        if (!cancelled) setFailed(true);
+      }
     };
 
     if (typeof IntersectionObserver === "undefined") {
-      load();
+      void load();
     } else {
       observer = new IntersectionObserver(
         (entries) => {
           if (!entries.some((e) => e.isIntersecting)) return;
           observer?.disconnect();
-          load();
+          void load();
         },
         { rootMargin: PRELOAD_MARGIN },
       );

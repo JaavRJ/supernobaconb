@@ -33,6 +33,8 @@ export interface SceneInsets {
 }
 
 export interface SceneOptions {
+  /** Si se aborta mientras la escena se arma, se limpia sola y devuelve null */
+  signal: AbortSignal;
   reducedMotion: boolean;
   onFrame: (frame: SceneFrame) => void;
   /** Se pintó el primer cuadro: ya se puede mostrar el lienzo */
@@ -55,5 +57,12 @@ export interface SceneHandle {
   dispose: () => void;
 }
 
-/** Lo implementa `scene/index.ts` con el nombre `createSkyScene`; lanza si no hay WebGL */
-export type CreateSkyScene = (canvas: HTMLCanvasElement, data: SkyMapData, options: SceneOptions) => SceneHandle;
+/**
+ * Lo implementa `scene/index.ts` con el nombre `createSkyScene`. Se arma en varias tareas cortas; se rechaza si
+ * no hay WebGL y da null si se abortó antes de terminar.
+ */
+export type CreateSkyScene = (
+  canvas: HTMLCanvasElement,
+  data: SkyMapData,
+  options: SceneOptions,
+) => Promise<SceneHandle | null>;

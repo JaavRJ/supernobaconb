@@ -1,5 +1,6 @@
 import { CanvasTexture, DataTexture, RGBAFormat, SRGBColorSpace, UnsignedByteType, LinearFilter } from "three";
 import type { Texture } from "three";
+import { pause } from "../pause";
 
 /** Resplandor suave y blanco: lo comparten el polvo, los halos y las lunas */
 export function createGlowTexture(): CanvasTexture {
@@ -56,10 +57,9 @@ export function loadAlphaTexture(
   const image = new Image();
   let cancelled = false;
   image.decoding = "async";
-  image.onload = () => {
-    if (cancelled) return;
-    const texture = toAlphaTexture(image, mode);
-    if (texture) onLoad(texture, image.naturalWidth / image.naturalHeight);
+  image.onload = async () => {
+    const texture = await toAlphaTexture(image, mode, () => cancelled);
+    if (texture && !cancelled) onLoad(texture, image.naturalWidth / image.naturalHeight);
   };
   image.src = url;
   return () => {
@@ -69,7 +69,18 @@ export function loadAlphaTexture(
   };
 }
 
-function toAlphaTexture(image: HTMLImageElement, mode: AlphaMode): Texture | null {
+/** Tiempo de conversión por tarea (ms) antes de ceder el hilo principal */
+const SLICE_MS = 6;
+
+async function toAlphaTexture(
+  image: HTMLImageElement,
+  mode: AlphaMode,
+  isCancelled: () => boolean,
+): Promise<Texture | null> {
+  // Decodifica fuera del hilo principal; si no se puede, `drawImage` lo hace al dibujar
+  await image.decode().catch(() => {});
+  await pause();
+  if (isCancelled()) return null;
   const scale = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight));
   const width = Math.max(1, Math.round(image.naturalWidth * scale));
   const height = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -79,6 +90,8 @@ function toAlphaTexture(image: HTMLImageElement, mode: AlphaMode): Texture | nul
   const g = canvas.getContext("2d", { willReadFrequently: true });
   if (!g) return null;
   g.drawImage(image, 0, 0, width, height);
+  await pause();
+  if (isCancelled()) return null;
   let source: ImageData;
   try {
     source = g.getImageData(0, 0, width, height);
@@ -87,8 +100,15 @@ function toAlphaTexture(image: HTMLImageElement, mode: AlphaMode): Texture | nul
   }
 
   // Se escribe a mano (sin pasar otra vez por el lienzo) para no perder color donde el alfa es bajo
+  await pause();
   const out = new Uint8Array(width * height * 4);
+  let sliceStart = performance.now();
   for (let y = 0; y < height; y++) {
+    if (performance.now() - sliceStart > SLICE_MS) {
+      await pause();
+      if (isCancelled()) return null;
+      sliceStart = performance.now();
+    }
     // DataTexture no voltea filas: se invierten aquí
     const from = (height - 1 - y) * width * 4;
     const to = y * width * 4;

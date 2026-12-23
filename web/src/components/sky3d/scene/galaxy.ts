@@ -2,6 +2,7 @@ import { Float32BufferAttribute, Group, BufferGeometry, Points, PointsMaterial }
 import type { Texture } from "three";
 import { armPoint, type SkyMapData } from "../layout3d";
 import { ADDITIVE } from "./helpers";
+import { pause } from "../pause";
 import { createRandom } from "./random";
 
 type Particle = readonly [position: readonly [number, number, number], color: readonly [number, number, number]];
@@ -20,8 +21,8 @@ function points(count: number, make: () => Particle, size: number, opacity: numb
   return new Points(geometry, new PointsMaterial({ map, size, vertexColors: true, opacity, ...ADDITIVE }));
 }
 
-/** Polvo en tres brazos sobre la misma espiral que las obras, bulbo cálido y fondo de estrellas */
-export function createGalaxy(data: SkyMapData, narrow: boolean, glow: Texture): Group {
+/** Polvo en tres brazos sobre la misma espiral que las obras, bulbo cálido y fondo de estrellas; cede el hilo entre capas */
+export async function createGalaxy(data: SkyMapData, narrow: boolean, glow: Texture): Promise<Group> {
   const group = new Group();
   const random = createRandom(7);
   // Suma de tres azares: campana suave en torno a cero
@@ -44,7 +45,9 @@ export function createGalaxy(data: SkyMapData, narrow: boolean, glow: Texture): 
 
   if (arms.length > 0) {
     group.add(points(narrow ? 5000 : 11000, dust(0.8), narrow ? 0.42 : 0.24, 0.95, glow));
+    await pause();
     group.add(points(narrow ? 500 : 1000, dust(1.1), 1.5, 0.085, glow));
+    await pause();
   }
 
   // Bulbo del centro
@@ -61,6 +64,8 @@ export function createGalaxy(data: SkyMapData, narrow: boolean, glow: Texture): 
       glow,
     ),
   );
+
+  await pause();
 
   // Fondo: estrellas lejanas en una esfera alrededor de todo
   group.add(

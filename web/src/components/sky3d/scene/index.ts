@@ -6,6 +6,7 @@ import { createAstrolabe } from "./astrolabe";
 import { createBodies, type Body, type LookState } from "./bodies";
 import { CameraRig, armPose, bodyPose, homePose, isNarrow, type Pose } from "./camera";
 import { createGalaxy } from "./galaxy";
+import { pause as nextTask } from "../pause";
 import { attachInput } from "./input";
 import { createDottedRingTexture, createGlowTexture } from "./textures";
 
@@ -14,6 +15,16 @@ const MAX_DPR = 1.75;
 const EDGE_MARGIN = 48;
 /** Giro automático de reposo (rad/s): apenas se nota */
 const DRIFT_SPEED = 0.025;
+const CONTEXT_ATTRIBUTES: WebGLContextAttributes = {
+  alpha: true,
+  depth: true,
+  stencil: false,
+  antialias: true,
+  premultipliedAlpha: true,
+  preserveDrawingBuffer: false,
+};
+/** Tope de espera a que el navegador compile los shaders en segundo plano (ms) */
+const COMPILE_TIMEOUT = 3000;
 
 /** Libera geometrías, materiales y texturas de todo lo que cuelga de `root` */
 function disposeTree(root: Object3D): void {
@@ -33,9 +44,16 @@ function disposeTree(root: Object3D): void {
 let liveScenes = 0;
 let previousColorManagement = true;
 
-export const createSkyScene: CreateSkyScene = (canvas, data, options) => {
-  // Lanza si no hay WebGL; aún no se ha creado nada más
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+export const createSkyScene: CreateSkyScene = async (canvas, data, options) => {
+  // Cada paso caro va en su propia tarea para no trabar la página
+  await nextTask();
+  if (options.signal.aborted) return null;
+  // Lanza si no hay WebGL; aún no se ha creado nada más. Los atributos son los que three pediría
+  const context = canvas.getContext("webgl2", CONTEXT_ATTRIBUTES);
+  if (!context) throw new Error("WebGL2 no disponible");
+  await nextTask();
+  if (options.signal.aborted) return null;
+  const renderer = new WebGLRenderer({ canvas, context, antialias: true, alpha: true });
   // Los colores se escriben tal cual, sin conversión: así el resplandor sale en el #f2d9a6 exacto
   if (liveScenes === 0) previousColorManagement = ColorManagement.enabled;
   liveScenes++;
@@ -56,6 +74,8 @@ export const createSkyScene: CreateSkyScene = (canvas, data, options) => {
   try {
     renderer.outputColorSpace = LinearSRGBColorSpace;
     renderer.setClearColor(0x000000, 0);
+    // Revisar errores obliga a esperar la compilación de cada shader: solo en desarrollo
+    renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
 
     const scene = new Scene();
     const rig = new CameraRig();
@@ -73,12 +93,21 @@ export const createSkyScene: CreateSkyScene = (canvas, data, options) => {
       canvas.style.touchAction = previousTouchAction;
     });
 
-    let cssW = canvas.clientWidth;
-    let cssH = canvas.clientHeight;
-    const galaxy = createGalaxy(data, isNarrow(cssW), glow);
+    await nextTask();
+    // Cada parte se cuelga en cuanto existe: así `dispose` la libera aunque se aborte a medias
+    const galaxy = await createGalaxy(data, isNarrow(canvas.clientWidth), glow);
+    scene.add(galaxy);
+    await nextTask();
     const astrolabe = createAstrolabe(data.radius);
     const bodies = createBodies(data, glow, dotted);
-    scene.add(galaxy, astrolabe.group, bodies.group);
+    scene.add(astrolabe.group, bodies.group);
+    await nextTask();
+    if (options.signal.aborted) {
+      dispose();
+      return null;
+    }
+    let cssW = canvas.clientWidth;
+    let cssH = canvas.clientHeight;
 
     // Lo más lejano que debe caber al encuadrar todo: el disco y los nombres de brazo
     const labelPoints = new Map<ConstellationId, ScreenPoint>(
@@ -111,7 +140,10 @@ export const createSkyScene: CreateSkyScene = (canvas, data, options) => {
     let sized = false;
     let ready = false;
     let lost = false;
-    let onScreen = true;
+    // Con observador, nada se anima hasta que confirme que el lienzo se ve
+    let onScreen = typeof IntersectionObserver === "undefined";
+    /** Shaders compilados y datos ya en la tarjeta gráfica: se puede pintar sin trabar */
+    let warm = false;
     let dirty = true;
     let time = 0;
     let last = 0;
@@ -175,7 +207,7 @@ export const createSkyScene: CreateSkyScene = (canvas, data, options) => {
       return true;
     };
 
-    const canRun = () => !disposed && !lost && onScreen && !document.hidden;
+    const canRun = () => warm && !disposed && !lost && onScreen && !document.hidden;
 
     /** Algo falló al pintar: se detiene y la interfaz vuelve al 2D (una sola vez) */
     const fail = () => {
@@ -303,7 +335,40 @@ export const createSkyScene: CreateSkyScene = (canvas, data, options) => {
 
     applyLook();
     applySize(cssW, cssH);
-    requestRender();
+
+    /**
+     * Prepara la escena por partes, cada una en su tarea: compila los shaders sin esperarlos, los espera en
+     * segundo plano y pinta cada grupo por separado (el lienzo aún no se ve) para subir sus datos poco a poco.
+     */
+    const warmUp = async () => {
+      const parts = [...galaxy.children, astrolabe.group, bodies.group];
+      const stopped = () => disposed || lost;
+      rig.place(Math.max(1, cssW), Math.max(1, cssH));
+      for (const part of parts) {
+        await nextTask();
+        if (stopped()) return;
+        renderer.compile(part, rig.camera, scene);
+      }
+      const programs = (renderer.info.programs ?? []) as unknown as { isReady: () => boolean }[];
+      const limit = performance.now() + COMPILE_TIMEOUT;
+      while (performance.now() < limit) {
+        await nextTask(16);
+        if (stopped()) return;
+        if (programs.every((p) => p.isReady())) break;
+      }
+      for (const part of parts) {
+        for (const other of parts) other.visible = other === part;
+        renderer.render(scene, rig.camera);
+        for (const other of parts) other.visible = true;
+        await nextTask();
+        if (stopped()) return;
+      }
+      warm = true;
+      // El primer cuadro completo se pinta aunque el mapa todavía no esté en pantalla
+      if (paint()) dirty = false;
+      schedule();
+    };
+    warmUp().catch(fail);
 
     const handle: SceneHandle = {
       setView: (next) => {
