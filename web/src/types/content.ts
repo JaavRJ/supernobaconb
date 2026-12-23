@@ -235,6 +235,8 @@ export interface Photo {
   alt: string;
   /** De dónde viene: el kit de prensa o el libro (sitio anterior) */
   source: "kit" | "libro";
+  /** Pie que se lee bajo la foto */
+  caption?: string;
 }
 
 /** Producto de la tienda, que se compra en un sitio externo */

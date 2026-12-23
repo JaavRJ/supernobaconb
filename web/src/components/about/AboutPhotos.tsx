@@ -24,7 +24,7 @@ export function AboutPhotos({ photos }: { photos: Photo[] }) {
               type="button"
               className={styles.frame}
               style={{ "--tilt": `${TILTS[i % TILTS.length]}deg` } as CSSProperties}
-              aria-label={`Ver foto: ${photo.alt}`}
+              aria-label={photo.caption ? `Ver foto: ${photo.alt}. ${photo.caption}` : `Ver foto: ${photo.alt}`}
               onClick={() => setIndex(i)}
             >
               <Image
@@ -35,6 +35,7 @@ export function AboutPhotos({ photos }: { photos: Photo[] }) {
                 alt=""
                 sizes="(max-width: 700px) 46vw, 240px"
               />
+              {photo.caption ? <span className={styles.caption}>{photo.caption}</span> : null}
             </button>
           </li>
         ))}

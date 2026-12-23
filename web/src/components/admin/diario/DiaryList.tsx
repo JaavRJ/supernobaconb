@@ -13,7 +13,7 @@ import styles from "./Diario.module.css";
 /** Lista del diario del proceso (más nuevas primero) con crear, editar y borrar. */
 export function DiaryList() {
   const diary = useAdminCollection<DiaryDoc>("diary");
-  const works = useAdminCollection<Pick<Work, "title">>("works");
+  const works = useAdminCollection<Pick<Work, "title" | "type">>("works");
   /** `null` = nada abierto; `""` = entrada nueva; si no, id de la que se edita */
   const [editing, setEditing] = useState<string | null>(null);
 

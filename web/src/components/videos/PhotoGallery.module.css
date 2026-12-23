@@ -52,6 +52,19 @@
   user-select: none;
 }
 
+/* Pie escrito en el margen blanco de la polaroid */
+.caption {
+  display: block;
+  margin: var(--space-2) 0 calc(var(--space-3) * -1);
+  color: #2a2a2a;
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: var(--text-base);
+  font-style: italic;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .frame {
     transition: none;

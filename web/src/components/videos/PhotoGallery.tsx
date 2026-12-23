@@ -27,7 +27,7 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
               type="button"
               className={styles.frame}
               style={{ "--tilt": `${TILTS[i % TILTS.length]}deg` } as CSSProperties}
-              aria-label={`Ver foto: ${photo.alt}`}
+              aria-label={photo.caption ? `Ver foto: ${photo.alt}. ${photo.caption}` : `Ver foto: ${photo.alt}`}
               onClick={() => setIndex(i)}
             >
               <Image
@@ -39,6 +39,7 @@ export function PhotoGallery({ photos }: { photos: Photo[] }) {
                 sizes="(max-width: 700px) 46vw, (max-width: 1200px) 30vw, 360px"
                 loading={i < EAGER ? "eager" : "lazy"}
               />
+              {photo.caption ? <span className={styles.caption}>{photo.caption}</span> : null}
             </button>
           </li>
         ))}

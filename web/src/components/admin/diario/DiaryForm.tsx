@@ -7,6 +7,7 @@ import { Field } from "@/components/admin/Field";
 import { ListEditor } from "@/components/admin/ListEditor";
 import { MediaUpload } from "@/components/admin/MediaUpload";
 import { useToast } from "@/components/admin/Toast";
+import { freeId } from "@/lib/admin/ids";
 import type { WithId } from "@/lib/admin/useAdminCollection";
 import type { DiaryEntry, Work } from "@/types/content";
 import { ID_PATTERN, formatDate, nextOrder, slugify, textToParagraphs, todayIso, type DiaryDoc } from "./helpers";
@@ -29,7 +30,7 @@ interface DiaryFormProps {
   /** `null` = entrada nueva */
   entry: WithId<DiaryDoc> | null;
   entries: WithId<DiaryDoc>[];
-  works: WithId<Pick<Work, "title">>[];
+  works: WithId<Pick<Work, "title" | "type">>[];
   onSave: (id: string, doc: DiaryDoc) => Promise<void>;
   onCancel: () => void;
 }
@@ -65,6 +66,11 @@ export function DiaryForm({ entry, entries, works, onSave, onCancel }: DiaryForm
       return { ...merged, id: slugify(`${merged.date} ${merged.title}`) };
     });
 
+  // Las entradas y los proyectos comparten la dirección /proceso/id
+  const projectIds = works.filter((w) => w.type === "proyecto").map((w) => w.id);
+  const takenByProject = isNew && projectIds.includes(state.id);
+  const suggestedId = takenByProject ? freeId(state.id, [...projectIds, ...entries.map((e) => e.id)]) : null;
+
   const idError = !isNew
     ? null
     : !state.id
@@ -73,7 +79,9 @@ export function DiaryForm({ entry, entries, works, onSave, onCancel }: DiaryForm
         ? "Solo minúsculas, números y guiones."
         : entries.some((e) => e.id === state.id)
           ? "Ya existe una entrada con ese id."
-          : null;
+          : takenByProject
+            ? "Ya hay un proyecto con ese id en Proceso: tendrían la misma dirección."
+            : null;
   const dateError = /^\d{4}-\d{2}-\d{2}$/.test(state.date) ? null : "Elige la fecha.";
   const titleError = state.title.trim() ? null : "Escribe el título.";
   const textError = paragraphs.length ? null : "Escribe al menos un párrafo.";
@@ -155,9 +163,16 @@ export function DiaryForm({ entry, entries, works, onSave, onCancel }: DiaryForm
           required
           value={state.id}
           hint="Es el link de la entrada (/proceso/id) y no se puede cambiar después. Solo a-z, 0-9 y guiones."
-          error={showErrors ? idError : null}
+          error={showErrors || takenByProject ? idError : null}
           onChange={(id) => patch({ id: id.toLowerCase(), idTouched: true })}
         />
+      ) : null}
+      {suggestedId ? (
+        <div>
+          <Button variant="quiet" small onClick={() => patch({ id: suggestedId, idTouched: true })}>
+            Usar «{suggestedId}»
+          </Button>
+        </div>
       ) : null}
 
       <div className={styles.bodyField}>

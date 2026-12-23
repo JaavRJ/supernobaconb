@@ -8,6 +8,8 @@ import { ListEditor } from "@/components/admin/ListEditor";
 import { MediaUpload } from "@/components/admin/MediaUpload";
 import { useToast } from "@/components/admin/Toast";
 import { constellations, eras, getCurrentEra } from "@/content";
+import { freeId } from "@/lib/admin/ids";
+import { useAdminCollection } from "@/lib/admin/useAdminCollection";
 import type { ConstellationId, WorkLink, WorkType } from "@/types/content";
 import {
   nextOrder,
@@ -53,6 +55,8 @@ async function countReferences(workId: string): Promise<References> {
   };
 }
 
+const DIARY_CLASH = "Ya hay una entrada del diario con ese id: tendrían la misma dirección en Proceso.";
+
 const URL_START = /^https?:\/\//i;
 
 /** Crear o editar una obra: datos, imágenes, links y posición en el cielo. */
@@ -73,6 +77,7 @@ export function ObraForm({ initial, works, save, remove, onClose, types, constel
         href: "",
       },
   );
+  const diary = useAdminCollection<{ title: string }>("diary");
   const [hrefTouched, setHrefTouched] = useState(!isNew);
   const [saving, setSaving] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
@@ -103,6 +108,12 @@ export function ObraForm({ initial, works, save, remove, onClose, types, constel
       return hrefTouched ? next : { ...next, href: suggestHref(next.type, next.id) };
     });
 
+  // Los proyectos y las entradas del diario comparten la dirección /proceso/id
+  const becomesProject = draft.type === "proyecto" && initial?.type !== "proyecto";
+  const takenByDiary = becomesProject && diary.items.some((e) => e.id === draft.id);
+  const suggestedId =
+    takenByDiary && isNew ? freeId(draft.id, [...works.map((w) => w.id), ...diary.items.map((e) => e.id)]) : null;
+
   const errors = {
     title: draft.title.trim() ? null : "Escribe el título.",
     id: !isNew
@@ -113,16 +124,22 @@ export function ObraForm({ initial, works, save, remove, onClose, types, constel
           ? "Solo minúsculas, números y guiones."
           : works.some((w) => w.id === draft.id)
             ? "Ya existe una obra con ese id."
-            : null,
+            : takenByDiary
+              ? DIARY_CLASH
+              : null,
     href: draft.href.startsWith("/") ? null : "La ruta empieza con /, por ejemplo /musica/mi-cancion.",
   };
   const linkInvalid = draft.links.some((l) => !URL_START.test(l.url.trim()));
-  const invalid = Boolean(errors.title || errors.id || errors.href || linkInvalid);
+  const invalid = Boolean(errors.title || errors.id || errors.href || linkInvalid || takenByDiary);
 
   const submit = async () => {
     setShowErrors(true);
     if (invalid) {
       toast.error("Revisa los campos marcados.");
+      return;
+    }
+    if (becomesProject && (diary.loading || diary.error)) {
+      toast.error("No se pudo comprobar si el id choca con el diario. Inténtalo de nuevo en un momento.");
       return;
     }
     const data: WorkDoc = {
@@ -188,6 +205,14 @@ export function ObraForm({ initial, works, save, remove, onClose, types, constel
         ) : (
           <p className={styles.meta}>Id: {draft.id}</p>
         )}
+        {suggestedId ? (
+          <div>
+            <Button variant="quiet" small onClick={() => setIdentity({ id: suggestedId })}>
+              Usar «{suggestedId}»
+            </Button>
+          </div>
+        ) : null}
+        {takenByDiary && !isNew ? <p className={styles.warn}>{DIARY_CLASH} Elige otro tipo.</p> : null}
         <div className={styles.grid}>
           {constellation ? null : (
             <Field

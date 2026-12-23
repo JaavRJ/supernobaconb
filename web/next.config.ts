@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 import { BASE_PATH } from "./src/lib/base-path";
 
+const PRESS_KIT_FILES = [
+  "./src/lib/book/fonts/**",
+  "./public/brand/estrella.jpg",
+  "./public/fotos/*",
+  "./public/musica/*",
+];
+
 const nextConfig: NextConfig = {
   // Todo el sitio vive bajo /@supernoba; la raíz del dominio es de otro proyecto (multi-zona).
   // Se usa basePath y no una carpeta app/@supernoba porque en app/ las carpetas con @ son rutas paralelas.
@@ -11,6 +18,9 @@ const nextConfig: NextConfig = {
   // El PDF de cada parte lee sus fuentes del disco en el servidor
   outputFileTracingIncludes: {
     "/libros/[libro]/leer/[parte]/pdf": ["./src/lib/book/fonts/**"],
+    // El kit de prensa lee fuentes e imágenes del disco; Sobre mí lo genera para mostrar su tamaño
+    "/prensa/[archivo]": PRESS_KIT_FILES,
+    "/sobre-mi": [...PRESS_KIT_FILES, "./public/prensa/*.zip"],
     // Audios cifrados (canciones y señales de /frecuencias): se leen del disco con fs
     "/api/audio/ticket": ["./private/audio/*.bin", "./private/frecuencias/senal-*.bin"],
     "/api/audio/trozo/[ticket]/[n]": ["./private/audio/*.bin", "./private/frecuencias/senal-*.bin"],

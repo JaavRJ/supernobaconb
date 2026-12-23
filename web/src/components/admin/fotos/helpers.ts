@@ -2,7 +2,7 @@ import { withBasePath } from "@/lib/base-path";
 import type { Photo, Product } from "@/types/content";
 
 /** Foto tal como se guarda en Firestore: `order` ordena la galería */
-export type PhotoDoc = Omit<Photo, "id"> & { order?: number; caption?: string };
+export type PhotoDoc = Omit<Photo, "id"> & { order?: number };
 
 /** Producto tal como se guarda en Firestore */
 export type ProductDoc = Omit<Product, "id"> & { order?: number };

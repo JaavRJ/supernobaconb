@@ -39,7 +39,7 @@ export function AboutTab({ data, onSave }: AboutTabProps) {
     <div className={styles.stack}>
       <AboutCard about={isAbout(data.about) ? data.about : seedAbout} onSave={(about) => onSave({ about })} />
       <p className={styles.notice} role="note">
-        El kit de prensa en PDF no se regenera solo: pídeselo a Claude cuando cambies la bio.
+        El kit de prensa en PDF se arma solo con esta biografía, las redes, las fotos del kit y las obras publicadas. El ZIP de fotos en alta sí se cambia a mano.
       </p>
       <BioCard
         bio={{

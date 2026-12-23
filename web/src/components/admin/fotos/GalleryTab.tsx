@@ -6,10 +6,9 @@ import { Button } from "@/components/admin/Button";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { Field } from "@/components/admin/Field";
 import { MediaUpload } from "@/components/admin/MediaUpload";
-import { useToast } from "@/components/admin/Toast";
-import { refreshSite } from "@/lib/admin/refresh";
 import { useAdminCollection, type WithId } from "@/lib/admin/useAdminCollection";
 import { SOURCE_OPTIONS, newPhotoId, nextOrder, sortByOrder, thumbUrl, type PhotoDoc } from "./helpers";
+import { useReorder } from "./useReorder";
 import styles from "./Fotos.module.css";
 
 /** Foto ya subida a Cloudinary que todavía no se guarda: falta su texto alternativo */
@@ -25,41 +24,14 @@ interface Pending {
 
 /** Galería: subir, describir (alt obligatorio), ordenar y quitar fotos. */
 export function GalleryTab() {
-  const toast = useToast();
   const photos = useAdminCollection<PhotoDoc>("photos");
   const [pending, setPending] = useState<Pending[]>([]);
   const [uploadSource, setUploadSource] = useState<PhotoDoc["source"]>("kit");
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [moving, setMoving] = useState(false);
 
   const sorted = useMemo(() => sortByOrder(photos.items), [photos.items]);
+  const { moving, move } = useReorder("photos", sorted);
   const empty = !photos.loading && !photos.error && photos.items.length === 0;
-
-  /** Guarda los `order` nuevos en un solo lote y refresca el sitio una vez */
-  const move = async (from: number, to: number) => {
-    if (to < 0 || to >= sorted.length || moving) return;
-    const list = [...sorted];
-    const [item] = list.splice(from, 1);
-    list.splice(to, 0, item);
-    const changed = list.map((p, i) => ({ p, i })).filter(({ p, i }) => p.order !== i);
-    if (changed.length === 0) return;
-    setMoving(true);
-    try {
-      const [{ doc, writeBatch }, { getDb }] = await Promise.all([import("firebase/firestore"), import("@/lib/firebase")]);
-      const db = getDb();
-      const batch = writeBatch(db);
-      for (const { p, i } of changed) batch.update(doc(db, "photos", p.id), { order: i });
-      await batch.commit();
-    } catch {
-      toast.error("No se pudo cambiar el orden. Revisa tu conexión y tus permisos.");
-      setMoving(false);
-      return;
-    }
-    const refreshed = await refreshSite();
-    if (refreshed.ok) toast.success("Orden guardado");
-    else toast.error(`Orden guardado, pero el sitio no se actualizó: ${refreshed.error}`);
-    setMoving(false);
-  };
 
   const savePending = async (p: Pending) => {
     // Va al final de la galería

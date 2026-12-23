@@ -7,8 +7,10 @@ import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { Field } from "@/components/admin/Field";
 import { MediaUpload } from "@/components/admin/MediaUpload";
 import { useToast } from "@/components/admin/Toast";
+import { freeId } from "@/lib/admin/ids";
 import { useAdminCollection, type WithId } from "@/lib/admin/useAdminCollection";
 import { isHttpUrl, nextOrder, slugify, sortByOrder, thumbUrl, type ProductDoc, type WorkRef } from "./helpers";
+import { useReorder } from "./useReorder";
 import styles from "./Fotos.module.css";
 
 interface FormState {
@@ -51,6 +53,7 @@ export function ShopTab() {
   const [editing, setEditing] = useState<string | null>(null);
 
   const sorted = useMemo(() => sortByOrder(products.items), [products.items]);
+  const { moving, move } = useReorder("products", sorted);
   const workOptions = useMemo(
     () => [
       { value: NO_WORK, label: "Ninguna" },
@@ -86,14 +89,14 @@ export function ShopTab() {
       ) : null}
 
       <div className={styles.row}>
-        <Button disabled={editing !== null || loading || Boolean(error)} onClick={() => setEditing("new")}>
+        <Button disabled={editing !== null || moving || loading || Boolean(error)} onClick={() => setEditing("new")}>
           Nuevo producto
         </Button>
       </div>
       {editing === "new" ? form(null) : null}
 
       <ul className={styles.list}>
-        {sorted.map((product) =>
+        {sorted.map((product, index) =>
           editing === product.id ? (
             <li key={product.id}>{form(product)}</li>
           ) : (
@@ -112,12 +115,30 @@ export function ShopTab() {
                 </span>
               </div>
               <div className={styles.row}>
-                <Button variant="quiet" small disabled={editing !== null} onClick={() => setEditing(product.id)}>
+                <Button
+                  variant="quiet"
+                  small
+                  disabled={index === 0 || moving || editing !== null}
+                  onClick={() => void move(index, index - 1)}
+                  aria-label={`Subir ${product.name}`}
+                >
+                  ↑
+                </Button>
+                <Button
+                  variant="quiet"
+                  small
+                  disabled={index === sorted.length - 1 || moving || editing !== null}
+                  onClick={() => void move(index, index + 1)}
+                  aria-label={`Bajar ${product.name}`}
+                >
+                  ↓
+                </Button>
+                <Button variant="quiet" small disabled={moving || editing !== null} onClick={() => setEditing(product.id)}>
                   Editar
                 </Button>
                 <ConfirmButton
                   small
-                  disabled={editing !== null}
+                  disabled={moving || editing !== null}
                   question="¿Borrar este producto?"
                   onConfirm={() => products.remove(product.id).catch(() => undefined)}
                 />
@@ -160,12 +181,11 @@ function ProductForm({
   const invalid = Boolean(nameError || formatError || descriptionError || imageError || altError || storeError || urlError);
 
   /** Id nuevo a partir del nombre, sin chocar con los existentes */
-  const makeId = () => {
-    const base = slugify(state.name) || "producto";
-    let id = base;
-    for (let n = 2; all.some((p) => p.id === id); n += 1) id = `${base}-${n}`;
-    return id;
-  };
+  const makeId = () =>
+    freeId(
+      slugify(state.name) || "producto",
+      all.map((p) => p.id),
+    );
 
   const submit = async () => {
     setShowErrors(true);

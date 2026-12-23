@@ -9,6 +9,8 @@ import { pageMetadata } from "@/lib/seo/metadata";
 import { personSchema } from "@/lib/seo/schema";
 import { StarWord } from "@/components/brand/StarWord";
 import { AboutPhotos } from "@/components/about/AboutPhotos";
+import { KIT_FILES, kitLang } from "@/lib/press/files";
+import { getPressKit } from "@/lib/press/pdf";
 import styles from "./page.module.css";
 
 export async function generateMetadata() {
@@ -36,13 +38,13 @@ interface Download {
 
 const DOWNLOADS: Download[] = [
   {
-    file: "supernoba-kit-de-prensa.pdf",
+    file: KIT_FILES.es,
     label: "Kit de prensa",
     detail: "Español · PDF",
     primary: true,
   },
   {
-    file: "supernoba-press-kit.pdf",
+    file: KIT_FILES.en,
     label: "Press kit",
     detail: "English · PDF",
     lang: "en",
@@ -50,10 +52,11 @@ const DOWNLOADS: Download[] = [
   { file: "supernoba-fotos-prensa.zip", label: "Fotos y portadas en alta", detail: "ZIP" },
 ];
 
-/** Tamaño legible del archivo en `public/prensa`; vacío si no existe */
-function fileSize(file: string): string {
+/** Tamaño legible de la descarga: el PDF generado o el archivo de `public/prensa`; vacío si no se pudo leer */
+async function fileSize(file: string): Promise<string> {
   try {
-    const bytes = fs.statSync(path.join(process.cwd(), "public", "prensa", file)).size;
+    const lang = kitLang(file);
+    const bytes = lang ? (await getPressKit(lang)).byteLength : fs.statSync(path.join(process.cwd(), "public", "prensa", file)).size;
     return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
   } catch {
     return "";
@@ -62,6 +65,7 @@ function fileSize(file: string): string {
 
 export default async function SobreMiPage() {
   const { about, bio, contact, photos } = await content();
+  const downloads = await Promise.all(DOWNLOADS.map(async (d) => ({ ...d, size: await fileSize(d.file) })));
   const kitPhotos = photos
     .filter((p) => p.source === "kit" && p.id !== "retrato")
     .slice(0, 4);
@@ -134,8 +138,7 @@ export default async function SobreMiPage() {
           Biografía, lanzamientos, fotos y contacto, listos para notas de prensa.
         </p>
         <ul className={styles.downloads}>
-          {DOWNLOADS.map((d) => {
-            const size = fileSize(d.file);
+          {downloads.map((d) => {
             return (
               <li key={d.file}>
                 <a
@@ -148,7 +151,7 @@ export default async function SobreMiPage() {
                   </span>
                   <span className={styles.dlMeta}>
                     {d.detail}
-                    {size ? ` · ${size}` : ""}
+                    {d.size ? ` · ${d.size}` : ""}
                   </span>
                 </a>
               </li>

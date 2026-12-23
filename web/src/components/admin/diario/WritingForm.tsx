@@ -181,8 +181,8 @@ export function WritingForm({ item, works, writings, onSave, onCancel }: Writing
   const bookOptions = [{ value: "", label: "Ninguno (era actual)" }, ...books.map((b) => ({ value: b.id, label: b.title }))];
 
   return (
-    <section className={styles.form} aria-label={isNew ? "Nuevo escrito" : `Editar ${item.work.title}`}>
-      <h3 className={styles.formTitle}>{isNew ? "Nuevo escrito" : `Editar «${item.work.title}»`}</h3>
+    <section className={styles.form} aria-label={isNew ? "Nuevo escrito" : `Editar ${item.work.title || item.id}`}>
+      <h3 className={styles.formTitle}>{isNew ? "Nuevo escrito" : `Editar «${item.work.title || item.id}»`}</h3>
 
       <Field
         label="Título"
